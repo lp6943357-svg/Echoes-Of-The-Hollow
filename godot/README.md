@@ -13,8 +13,13 @@ Este é o início da versão nativa em **Godot 4**, com orientação horizontal 
 - Tela touch: botões na parte inferior da tela para mover, pular, atacar e esquivar.
 - Botão de pausa no canto superior direito: continuar ou reiniciar a região.
 - Ecos curativos opcionais aparecem pelo caminho; recolha-os para recuperar um ponto de vida.
+- Os Vigias agora detectam o protagonista, perseguem dentro de uma área limitada e anunciam o bote com um sinal visual antes de avançar.
+- O HUD mostra se o marco de memória foi ativado.
 
-## Orientação e tela\n- Orientação fixa horizontal (landscape), proporção lógica 16:9.\n- Renderização Compatibility para priorizar compatibilidade com aparelhos Android.\n\n## Estado atual
+## Orientação e tela
+- Orientação fixa horizontal (landscape), proporção lógica 16:9.
+- Renderização Compatibility para priorizar compatibilidade com aparelhos Android.
+\n## Estado atual
 Vertical slice inicial em construção: cenário de teste, protagonista, movimentação, pulo, esquiva, ataque, inimigo com três pontos de vida, HUD e controles touch. Arte e efeitos são provisórios. Ainda não é um APK de distribuição nem uma versão final testada em aparelhos.
 
 ## Exportação Android
