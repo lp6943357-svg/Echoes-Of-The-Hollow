@@ -13,7 +13,7 @@ Este é o início da versão nativa em **Godot 4**, com orientação horizontal 
 - Tela touch: botões na parte inferior da tela para mover, pular, atacar e esquivar.
 - Botão de pausa no canto superior direito: continuar ou reiniciar a região.
 - Ecos curativos opcionais aparecem pelo caminho; recolha-os para recuperar um ponto de vida.
-- Os Vigias agora detectam o protagonista, perseguem dentro de uma área limitada e anunciam o bote com um sinal visual antes de avançar.
+- Os Vigias agora detectam o protagonista, perseguem dentro de uma área limitada e anunciam o bote com um sinal visual antes de avançar. O dano acontece durante o bote, dando uma janela para esquivar.
 - O HUD mostra se o marco de memória foi ativado.
 
 ## Orientação e tela
