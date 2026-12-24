@@ -23,6 +23,7 @@
       this.dodgeTimer = 0;
       this.lastAttack = -1000;
       this.gameState = "ready";
+      this.reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
       held.left = held.right = held.attack = false;
       sceneRef = this;
       this.physics.world.setBounds(0, 0, WORLD_WIDTH, HEIGHT);
@@ -120,6 +121,11 @@
       enemy.body.setSize(38, 28).setOffset(-19, -5).setCollideWorldBounds(true);
       enemy.hp = 3;
       enemy.nextContact = 0;
+      enemy.healthPips = [-10, 0, 10].map(offset => {
+        const pip = this.add.circle(offset, -29, 3, 0xd9c7a5).setStrokeStyle(1, 0x241d1b);
+        enemy.add(pip);
+        return pip;
+      });
       return enemy;
     }
 
@@ -131,7 +137,7 @@
         this.add.polygon(0, 0, [0, -18, 10, -3, 0, 18, -10, -3], 0xb5e9d5)
           .setStrokeStyle(2, 0xe0fff0)
       ]);
-      this.tweens.add({ targets: this.memory, y: y - 9, duration: 1500, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+      if (!this.reducedMotion) this.tweens.add({ targets: this.memory, y: y - 9, duration: 1500, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
       this.physics.add.existing(this.memory);
       this.memory.body.setAllowGravity(false).setCircle(20);
       this.physics.add.overlap(this.player, this.memory, this.collectMemory, null, this);
@@ -152,7 +158,8 @@
 
     createMotes() {
       this.motes = [];
-      for (let i = 0; i < 42; i++) {
+      const moteCount = this.reducedMotion ? 0 : 42;
+      for (let i = 0; i < moteCount; i++) {
         const mote = this.add.circle(
           Phaser.Math.Between(0, WORLD_WIDTH),
           Phaser.Math.Between(25, 470),
@@ -246,10 +253,20 @@
       if (Math.abs(dx) > 92 || dy > 66 || Math.sign(dx) !== direction) return;
 
       enemy.hp -= 1;
+      enemy.healthPips[enemy.hp]?.setFillStyle(0x382c2a).setAlpha(0.35);
       enemy.setAlpha(0.48);
       this.time.delayedCall(110, () => { if (enemy.active) enemy.setAlpha(1); });
       enemy.body.setVelocity(direction * 210, -95);
-      this.cameras.main.shake(75, 0.0025);
+      if (!this.reducedMotion) this.cameras.main.shake(75, 0.0025);
+      const slash = this.add.graphics();
+      slash.lineStyle(5, 0xd8f5df, 0.85);
+      slash.beginPath();
+      slash.moveTo(this.player.x + direction * 15, this.player.y - 38);
+      slash.lineTo(this.player.x + direction * 57, this.player.y - 3);
+      slash.lineTo(this.player.x + direction * 78, this.player.y + 7);
+      slash.strokePath();
+      slash.setDepth(8);
+      this.tweens.add({ targets: slash, alpha: 0, duration: this.reducedMotion ? 1 : 150, onComplete: () => slash.destroy() });
       this.player.parts.blade.setAngle(direction > 0 ? 28 : 152);
       this.time.delayedCall(130, () => {
         if (this.player?.active) this.player.parts.blade.setAngle(direction > 0 ? -25 : 205);
@@ -269,7 +286,7 @@
       if (now < this.enemy.nextContact) return;
       this.enemy.nextContact = now + 850;
       this.hp = Math.max(0, this.hp - 1);
-      this.cameras.main.shake(130, 0.004);
+      if (!this.reducedMotion) this.cameras.main.shake(130, 0.004);
       this.invulnerable = 950;
       this.player.body.setVelocityY(-220);
       this.player.body.setVelocityX(this.player.x < this.enemy.x ? -230 : 230);
@@ -289,7 +306,7 @@
       this.memory = null;
       this.memories = 1;
       this.exit.setAlpha(1);
-      this.tweens.add({ targets: this.exit, alpha: 0.55, duration: 700, yoyo: true, repeat: -1 });
+      if (!this.reducedMotion) this.tweens.add({ targets: this.exit, alpha: 0.55, duration: 700, yoyo: true, repeat: -1 });
       this.updateHud();
       this.showObjective("FRAGMENTO RECUPERADO — ALCANCE O PORTAL");
     }
@@ -356,6 +373,11 @@
     document.getElementById("intro").classList.add("hidden");
     document.getElementById("hud").classList.add("visible");
     sceneRef?.startGame();
+  });
+
+  window.addEventListener("blur", () => {
+    held.left = held.right = held.attack = false;
+    if (sceneRef) { sceneRef.jumpQueued = false; sceneRef.dodgeQueued = false; }
   });
 
   document.querySelectorAll(".mobile-controls button").forEach(button => {
