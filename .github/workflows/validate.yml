@@ -45,6 +45,8 @@ jobs:
           test -s godot/scenes/main.tscn
           test -s godot/scenes/player.tscn
           test -s godot/scenes/enemy.tscn
+          test -s godot/scenes/forest_boss.tscn
           test -s godot/scripts/main.gd
           test -s godot/scripts/player.gd
           test -s godot/scripts/enemy.gd
+          test -s godot/scripts/forest_boss.gd
