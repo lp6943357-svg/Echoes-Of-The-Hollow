@@ -9,8 +9,8 @@ Este é o início da versão nativa em **Godot 4**, com orientação horizontal 
 4. Pressione F6/F5 para executar a cena principal.
 
 ## Controles
-- Teclado: A/D ou setas para mover; Espaço/W para pular; J para atacar; Shift para esquivar.
-- Tela touch: botões na parte inferior da tela para mover, pular, atacar e esquivar.
+- Teclado: A/D ou setas para mover; Espaço/W para pular (soltar antes reduz a altura); J para atacar; Shift para esquivar.
+- Tela touch: botões na parte inferior da tela para mover, pular, atacar e esquivar. Segurar e soltar PULAR controla a altura do salto.
 - Botão de pausa no canto superior direito: continuar ou reiniciar a região.
 - Ecos curativos opcionais aparecem pelo caminho; recolha-os para recuperar um ponto de vida.
 - Os Vigias agora detectam o protagonista, perseguem dentro de uma área limitada e anunciam o bote com um sinal visual antes de avançar. O dano acontece durante o bote, dando uma janela para esquivar.
@@ -19,7 +19,9 @@ Este é o início da versão nativa em **Godot 4**, com orientação horizontal 
 ## Orientação e tela
 - Orientação fixa horizontal (landscape), proporção lógica 16:9.
 - Renderização Compatibility para priorizar compatibilidade com aparelhos Android.
-\n## Estado atual
+
+
+## Estado atual
 Vertical slice inicial em construção: cenário de teste, protagonista, movimentação, pulo, esquiva, ataque, inimigo com três pontos de vida, HUD e controles touch. Arte e efeitos são provisórios. Ainda não é um APK de distribuição nem uma versão final testada em aparelhos.
 
 ## Exportação Android
@@ -35,3 +37,12 @@ Os arquivos Phaser na raiz foram preservados como referência histórica enquant
 - O marco é salvo localmente em `user://echoes_save.cfg` pelo sistema `ConfigFile` da Godot.
 - Ao perder toda a vida, o protagonista retorna ao último marco com a vida restaurada.
 - O salvamento é local ao dispositivo; ainda não há sincronização em nuvem.
+
+
+## Sensação de movimento
+
+- Aceleração e desaceleração próprias para chão e ar, com resposta rápida sem parecer rígida.
+- Buffer de pulo e tolerância curta após sair de uma plataforma (coyote time).
+- Pulo de altura variável: solte o comando durante a subida para encurtar o salto, inclusive no touch.
+- Esquiva rápida com breve janela de invulnerabilidade e intervalo entre usos.
+- A referência é a sensação responsiva de controle de jogos de ação 2D; identidade, personagens e arte permanecem originais.
