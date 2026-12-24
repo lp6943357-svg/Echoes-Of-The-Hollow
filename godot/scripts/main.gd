@@ -485,6 +485,9 @@ func _process(delta: float) -> void:
     if not checkpoint_activated and player.global_position.x >= CHECKPOINT_X:
         _activate_checkpoint()
     if player.global_position.y > 850:
+        # Falling out of the world is a guaranteed defeat, not a normal hit.
+        # Clear hit invulnerability so the death/respawn flow cannot be bypassed.
+        player.invulnerability = 0.0
         player.take_damage(player.health)
         return
     if contact_cooldown <= 0.0:

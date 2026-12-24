@@ -105,5 +105,13 @@ func _run_checks() -> void:
     main_scene._load_memory_shards()
     assert(main_scene.memory_shards_found[0], "Activating a checkpoint must not erase collected memory shards")
 
-    print("ECHOES SMOKE TEST: player, camera feedback, combo, boss phases and forest parallax passed")
+    main_scene.game_over = false
+    main_scene.player.health = main_scene.player.MAX_HEALTH
+    main_scene.player.invulnerability = 0.75
+    main_scene.player.global_position = Vector2(2200, 851)
+    main_scene._process(0.016)
+    assert(main_scene.player.health == 0, "Falling out of the world must defeat the player even during hit invulnerability")
+    assert(main_scene.game_over, "Falling out of the world must enter the defeat and respawn flow")
+
+    print("ECHOES SMOKE TEST: player, camera feedback, fall recovery, combo, boss phases and forest parallax passed")
     quit(0)
