@@ -10,7 +10,6 @@ func _initialize() -> void:
 func _run_checks() -> void:
     var player := PLAYER_SCENE.instantiate() as HollowPlayer
     root.add_child(player)
-    await process_frame
     assert(player.is_in_group("player"), "Player must register in the player group")
     assert(player.health == player.MAX_HEALTH, "Player must start with full health")
     var follow_camera := player.get_node_or_null("Camera2D") as Camera2D
@@ -29,13 +28,11 @@ func _run_checks() -> void:
 
     var stalker := ENEMY_SCENE.instantiate() as EchoStalker
     root.add_child(stalker)
-    await process_frame
     stalker.receive_hit(2)
     assert(stalker.health == 1, "Combo-scaled damage must reduce a stalker by two health")
 
     var boss := BOSS_SCENE.instantiate() as ForestWarden
     root.add_child(boss)
-    await process_frame
     assert(boss.health == boss.MAX_HEALTH, "Forest Warden must start with full health")
     assert(not boss.activated, "Forest Warden must remain dormant before both sentries fall")
     boss.activate()
@@ -46,7 +43,7 @@ func _run_checks() -> void:
     boss.stagger_time = 0.0
     boss.receive_boss_hit(2)
     assert(boss.health == boss.PHASE_TWO_HEALTH, "Boss health should reach the phase transition threshold")
-    await process_frame
+    boss._process(0.016)
     assert(boss.phase_two, "Boss must enter its aggressive second phase at half health")
 
     print("ECHOES SMOKE TEST: player movement state and Forest Warden encounter passed")
