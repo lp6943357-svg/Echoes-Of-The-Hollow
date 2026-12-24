@@ -36,6 +36,8 @@ var pause_button: Button
 var pause_panel: PanelContainer
 var touch_controls_root: Node2D
 var touch_control_buttons: Dictionary = {}
+var audio_director: Node
+var observed_boss_phase_two := false
 var fragment_area := Rect2(2440, 520, 54, 70)
 var healing_motes: Array[Rect2] = [Rect2(850, 555, 30, 42), Rect2(1900, 555, 30, 42)]
 var motes_collected := {0: false, 1: false}
@@ -50,6 +52,10 @@ var memory_counter: Label
 var thorn_zones: Array[Rect2] = [Rect2(590, 610, 90, 42), Rect2(1190, 610, 90, 42), Rect2(1710, 610, 90, 42)]
 
 func _ready() -> void:
+    audio_director = get_node_or_null("/root/AudioDirector")
+    if is_instance_valid(audio_director):
+        audio_director.call("start_ambience")
+        audio_director.call("start_music")
     process_mode = Node.PROCESS_MODE_ALWAYS
     _load_checkpoint()
     _load_memory_shards()
@@ -438,6 +444,7 @@ func _resolve_lunge_contact(target: EchoStalker) -> bool:
         return false
 
     if player.dodge_time > 0.0:
+        _play_audio("play_perfect_dodge")
         player.combo_chain_time = maxf(player.combo_chain_time, 0.58)
         player.attack_cooldown = minf(player.attack_cooldown, 0.12)
         combo_display_time = 0.85
@@ -449,11 +456,16 @@ func _resolve_lunge_contact(target: EchoStalker) -> bool:
     var previous_health := player.health
     player.take_damage()
     if player.health < previous_health:
+        _play_audio("play_damage")
         player.velocity.x = signf(player.global_position.x - target.global_position.x) * 260.0
         player.velocity.y = -175.0
     contact_cooldown = 0.9
     return true
 
+
+func _play_audio(method_name: String) -> void:
+    if is_instance_valid(audio_director) and audio_director.has_method(method_name):
+        audio_director.call(method_name)
 
 func _on_viewport_resized() -> void:
     _layout_touch_controls()
@@ -464,6 +476,8 @@ func _on_player_attack(combo_step: int) -> void:
         return
     combo_display_time = 0.9
     combo_label.text = "CORTE I" if combo_step == 1 else ("CORTE II" if combo_step == 2 else "FINALIZADOR")
+    if is_instance_valid(audio_director):
+        audio_director.call("play_attack", combo_step)
     var reach := 135.0 if combo_step == 3 else 100.0
     var damage := 2 if combo_step == 3 else 1
     for target in [enemy, enemy_guardian, forest_boss]:
@@ -479,6 +493,7 @@ func _on_player_attack(combo_step: int) -> void:
                 else:
                     target.receive_hit(damage)
                 if target.health < health_before:
+                    _play_audio("play_hit_confirm")
                     player.trigger_combat_feedback(4.2 if combo_step == 3 else 2.6)
     _update_enemy_hud()
 
@@ -495,6 +510,7 @@ func _on_enemy_died() -> void:
     _update_enemy_hud()
     if not enemy.alive and not enemy_guardian.alive:
         forest_boss.activate()
+        _play_audio("play_boss_awaken")
         objective_label.text = "O GUARDIÃO DESPERTOU — PREPARE-SE"
         message_label.text = "UMA PRESENÇA ANTIGA SE ERGUE"
     elif not enemy.alive or not enemy_guardian.alive:
@@ -504,6 +520,7 @@ func _all_enemies_defeated() -> bool:
     return is_instance_valid(enemy) and is_instance_valid(enemy_guardian) and is_instance_valid(forest_boss) and not enemy.alive and not enemy_guardian.alive and not forest_boss.alive
 
 func _on_boss_died() -> void:
+    _play_audio("play_boss_defeat")
     saved_boss_defeated = true
     _save_combat_progress()
     _update_enemy_hud()
@@ -609,6 +626,9 @@ func _process(delta: float) -> void:
         combo_label.text = ""
     if game_over or not is_instance_valid(player):
         return
+    if is_instance_valid(forest_boss) and forest_boss.phase_two and not observed_boss_phase_two:
+        observed_boss_phase_two = true
+        _play_audio("play_boss_phase_change")
     if not checkpoint_activated and player.global_position.x >= CHECKPOINT_X:
         _activate_checkpoint()
     if player.global_position.y > 850:
@@ -627,6 +647,7 @@ func _process(delta: float) -> void:
                 var previous_health := player.health
                 player.take_damage()
                 if player.health < previous_health:
+                    _play_audio("play_damage")
                     var hazard_center := thorn_zone.get_center().x
                     player.velocity.x = signf(player.global_position.x - hazard_center) * 300.0
                     player.velocity.y = -220.0
@@ -642,6 +663,7 @@ func _process(delta: float) -> void:
             var found_count := memory_shards_found.count(true)
             memory_counter.text = "MEMÓRIA  " + str(found_count) + "/3"
             message_label.text = memory_lore[shard_index]
+            _play_audio("play_memory_shard")
             queue_redraw()
     for mote_index in range(healing_motes.size()):
         if motes_collected[mote_index]:
@@ -651,6 +673,8 @@ func _process(delta: float) -> void:
             _save_world_progress()
             var old_health := player.health
             player.heal(1)
+            if player.health > old_health:
+                _play_audio("play_healing_pickup")
             message_label.text = "ECO RESTAURADO — VIDA RECUPERADA" if player.health > old_health else "ECO RESTAURADO — VIDA COMPLETA"
             queue_redraw()
     if fragment_taken:

@@ -103,6 +103,13 @@ func _run_checks() -> void:
     assert(not boss.alive and boss.health == 0 and boss.activated, "Restoring a defeated boss must preserve its defeated state")
     assert(boss.phase_two, "Boss must enter its aggressive second phase at half health")
 
+    var audio_director := root.get_node_or_null("AudioDirector")
+    assert(audio_director != null, "Audio director autoload must be registered")
+    assert(audio_director.has_method("play_attack") and audio_director.has_method("set_master_volume"), "Audio director must expose semantic playback and volume controls")
+    var original_master_volume: float = audio_director.get_volume("master")
+    audio_director.set_master_volume(0.37)
+    assert(is_equal_approx(audio_director.get_volume("master"), 0.37), "Audio master volume must update immediately")
+    audio_director.set_master_volume(original_master_volume)
     var main_scene := MAIN_SCENE.instantiate()
     root.add_child(main_scene)
     # Keep later interaction checks independent from a previously completed local save.
