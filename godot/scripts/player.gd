@@ -32,7 +32,6 @@ var invulnerability := 0.0
 var touch_left := false
 var touch_right := false
 var touch_jump := false
-var touch_jump_held := false
 var touch_jump_release_pending := false
 
 func _ready() -> void:
@@ -153,7 +152,6 @@ func set_touch(action: String, pressed: bool) -> void:
         "left": touch_left = pressed
         "right": touch_right = pressed
         "jump":
-            touch_jump_held = pressed
             if pressed:
                 touch_jump = true
             elif velocity.y < 0.0:
