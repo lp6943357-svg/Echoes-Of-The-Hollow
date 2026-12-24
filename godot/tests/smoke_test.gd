@@ -53,6 +53,7 @@ func _run_checks() -> void:
     assert(parallax != null, "Forest region must include a parallax background")
     assert(parallax.get_child_count() == 3, "Forest region must use three parallax depth layers")
     assert(main_scene.memory_shards.size() == 3, "Forest region must contain three hidden memory shards")
+    assert(main_scene.thorn_zones.size() == 3, "Forest region must include three visible thorn hazards")
     assert(main_scene.memory_counter.text == "MEMÓRIA  " + str(main_scene.memory_shards_found.count(true)) + "/3", "Memory HUD must restore the saved collection count on startup")
     main_scene.player.global_position = main_scene.memory_shards[0].get_center()
     main_scene._process(0.016)
