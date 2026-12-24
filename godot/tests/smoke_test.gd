@@ -61,6 +61,11 @@ func _run_checks() -> void:
     main_scene.memory_shards_found[0] = false
     main_scene._load_memory_shards()
     assert(main_scene.memory_shards_found[0], "Collected memory shards must persist in the local save")
+    main_scene._activate_checkpoint()
+    assert(main_scene.checkpoint_label.text == "MARCO  ATIVADO", "Checkpoint activation must update the HUD")
+    main_scene.memory_shards_found[0] = false
+    main_scene._load_memory_shards()
+    assert(main_scene.memory_shards_found[0], "Activating a checkpoint must not erase collected memory shards")
 
     print("ECHOES SMOKE TEST: player, combo, boss phases and forest parallax passed")
     quit(0)
