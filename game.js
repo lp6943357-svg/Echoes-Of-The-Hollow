@@ -459,28 +459,62 @@
       const dy = Math.abs(enemy.y - this.player.y);
       if (Math.abs(dx) > 92 || dy > 66 || Math.sign(dx) !== direction) return;
 
-      enemy.hp -= 1;
+      this.comboStep = this.time.now <= this.comboExpires ? (this.comboStep % 3) + 1 : 1;
+      this.comboExpires = this.time.now + 780;
+      const comboDamage = this.comboStep === 3 ? 2 : 1;
+      enemy.hp = Math.max(0, enemy.hp - comboDamage);
       enemy.aiState = "recover";
-      enemy.aiTimer = 540;
+      enemy.aiTimer = this.comboStep === 3 ? 780 : 540;
       enemy.warning.setAlpha(0);
-      enemy.healthPips[enemy.hp]?.setFillStyle(0x382c2a).setAlpha(0.35);
-      enemy.setAlpha(0.48);
-      this.time.delayedCall(110, () => { if (enemy.active) enemy.setAlpha(1); });
-      enemy.body.setVelocity(direction * 210, -95);
-      if (!this.reducedMotion) this.cameras.main.shake(75, 0.0025);
-      const slash = this.add.graphics();
-      slash.lineStyle(5, 0xd8f5df, 0.85);
-      slash.beginPath();
-      slash.moveTo(this.player.x + direction * 15, this.player.y - 38);
-      slash.lineTo(this.player.x + direction * 57, this.player.y - 3);
-      slash.lineTo(this.player.x + direction * 78, this.player.y + 7);
-      slash.strokePath();
-      slash.setDepth(8);
-      this.tweens.add({ targets: slash, alpha: 0, duration: this.reducedMotion ? 1 : 150, onComplete: () => slash.destroy() });
-      this.player.parts.blade.setAngle(direction > 0 ? 28 : 152);
-      this.time.delayedCall(130, () => {
-        if (this.player?.active) this.player.parts.blade.setAngle(direction > 0 ? -25 : 205);
+      enemy.healthPips.forEach((pip, index) => {
+        pip.setFillStyle(index < enemy.hp ? 0xd9c7a5 : 0x382c2a).setAlpha(index < enemy.hp ? 1 : 0.35);
       });
+      enemy.setAlpha(0.34);
+      this.time.delayedCall(115, () => { if (enemy.active) enemy.setAlpha(1); });
+      const impactPower = this.comboStep === 3 ? 330 : 205;
+      enemy.body.setVelocity(direction * impactPower, this.comboStep === 3 ? -155 : -95);
+      if (!this.reducedMotion) this.cameras.main.shake(this.comboStep === 3 ? 125 : 75, this.comboStep === 3 ? 0.005 : 0.0025);
+
+      // Golpes encadeados mudam o arco e o peso do impacto.
+      const slash = this.add.graphics().setDepth(8);
+      const slashColor = this.comboStep === 3 ? 0xf1d7a0 : 0xd8f5df;
+      slash.lineStyle(this.comboStep === 3 ? 8 : 5, slashColor, 0.9);
+      slash.beginPath();
+      if (this.comboStep === 1) {
+        slash.arc(this.player.x + direction * 17, this.player.y - 17, 48, direction > 0 ? -1.15 : Math.PI + 0.1, direction > 0 ? 0.55 : Math.PI + 1.8, false);
+      } else if (this.comboStep === 2) {
+        slash.arc(this.player.x + direction * 12, this.player.y - 8, 54, direction > 0 ? -0.7 : Math.PI - 0.2, direction > 0 ? 1.1 : Math.PI + 0.9, false);
+      } else {
+        slash.moveTo(this.player.x - direction * 8, this.player.y - 48);
+        slash.lineTo(this.player.x + direction * 52, this.player.y - 12);
+        slash.lineTo(this.player.x + direction * 92, this.player.y + 18);
+      }
+      slash.strokePath();
+      this.tweens.add({ targets: slash, alpha: 0, scaleX: 1.22, scaleY: 1.22, duration: this.reducedMotion ? 1 : 190, onComplete: () => slash.destroy() });
+
+      const bladeAngle = this.comboStep === 1 ? 35 : this.comboStep === 2 ? -55 : 72;
+      this.player.parts.blade.setAngle(direction > 0 ? bladeAngle : 180 - bladeAngle);
+      this.player.parts.arm.rotation = direction > 0 ? -0.9 : 0.9;
+      this.time.delayedCall(155, () => {
+        if (this.player?.active) {
+          this.player.parts.blade.setAngle(direction > 0 ? -25 : 205);
+          this.player.parts.arm.rotation = -0.22;
+        }
+      });
+
+      // Faíscas de impacto e pausa visual curta no golpe final.
+      const burstCount = this.comboStep === 3 ? 9 : 5;
+      for (let i = 0; i < burstCount; i++) {
+        const spark = this.add.circle(enemy.x, enemy.y - 8, this.comboStep === 3 ? 3 : 2, slashColor, 0.9).setDepth(9);
+        const angle = (Math.PI * 2 * i) / burstCount;
+        this.tweens.add({
+          targets: spark,
+          x: spark.x + Math.cos(angle) * (this.comboStep === 3 ? 38 : 24),
+          y: spark.y + Math.sin(angle) * (this.comboStep === 3 ? 32 : 20),
+          alpha: 0, scale: 0.2, duration: 230,
+          onComplete: () => spark.destroy()
+        });
+      }
 
       if (enemy.hp <= 0) {
         enemy.warning.destroy();
