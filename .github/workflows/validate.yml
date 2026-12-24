@@ -1,9 +1,5 @@
 name: Validate game prototypes
 
-concurrency:
-  group: validate-v3-${{ github.ref }}
-  cancel-in-progress: false
-
 on:
   push:
     branches: [main, "dev/**"]
@@ -31,7 +27,7 @@ jobs:
 
   godot-project:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -60,3 +56,4 @@ jobs:
           test -s godot/scripts/forest_boss.gd
           test -s godot/scripts/audio_director.gd
           test -s godot/tests/smoke_test.gd
+          test -s godot/export_presets.cfg
