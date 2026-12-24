@@ -57,6 +57,9 @@ func _run_checks() -> void:
     main_scene._process(0.016)
     assert(main_scene.memory_shards_found[0], "Touching a memory shard must collect it")
     assert(main_scene.memory_counter.text == "MEMÓRIA  1/3", "Memory HUD must update after collection")
+    main_scene.memory_shards_found[0] = false
+    main_scene._load_memory_shards()
+    assert(main_scene.memory_shards_found[0], "Collected memory shards must persist in the local save")
 
     print("ECHOES SMOKE TEST: player, combo, boss phases and forest parallax passed")
     quit(0)
