@@ -59,7 +59,7 @@ func _build_world() -> void:
 
 func _spawn_characters() -> void:
     player = PLAYER_SCENE.instantiate() as HollowPlayer
-    player.position = Vector2(120, 570)
+    player.position = checkpoint_position
     player.attack_requested.connect(_on_player_attack)
     player.health_changed.connect(_on_health_changed)
     player.defeated.connect(_on_player_defeated)
