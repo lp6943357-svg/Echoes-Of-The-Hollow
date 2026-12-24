@@ -64,22 +64,32 @@ func _physics_process(delta: float) -> void:
         velocity.y = JUMP_VELOCITY
         touch_jump = false
 
-    if Input.is_action_just_pressed("dodge") and dodge_time <= 0.0:
-        dodge_time = DODGE_DURATION
-        invulnerability = 0.3
-        velocity.x = facing * DODGE_SPEED
+    if Input.is_action_just_pressed("dodge"):
+        request_dodge()
 
     if dodge_time > 0.0:
         velocity.x = facing * DODGE_SPEED
     else:
         velocity.x = move_toward(velocity.x, axis * SPEED, 1800.0 * delta)
 
-    if Input.is_action_just_pressed("attack") and attack_cooldown <= 0.0:
-        attack_cooldown = 0.42
-        attack_requested.emit()
+    if Input.is_action_just_pressed("attack"):
+        request_attack()
 
     move_and_slide()
     queue_redraw()
+
+func request_attack() -> void:
+    if attack_cooldown > 0.0 or health <= 0:
+        return
+    attack_cooldown = 0.42
+    attack_requested.emit()
+
+func request_dodge() -> void:
+    if dodge_time > 0.0 or health <= 0:
+        return
+    dodge_time = DODGE_DURATION
+    invulnerability = 0.3
+    velocity.x = facing * DODGE_SPEED
 
 func set_touch(action: String, pressed: bool) -> void:
     match action:
