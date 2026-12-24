@@ -354,7 +354,7 @@ func _add_touch_button(root: Control, caption: String, horizontal_anchor: float,
     elif action == "dodge":
         button.pressed.connect(player.request_dodge)
 
-func _resolve_lunge_contact(target: Node2D) -> bool:
+func _resolve_lunge_contact(target: EchoStalker) -> bool:
     if contact_cooldown > 0.0 or not is_instance_valid(target):
         return false
     if not target.alive or target.attack_lunge <= 0.0:
