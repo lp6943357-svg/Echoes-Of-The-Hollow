@@ -33,6 +33,7 @@ var touch_left := false
 var touch_right := false
 var touch_jump := false
 var touch_jump_held := false
+var touch_jump_release_pending := false
 
 func _ready() -> void:
     _configure_inputs()
@@ -108,8 +109,9 @@ func _physics_process(delta: float) -> void:
         jump_buffer_time = 0.0
         coyote_time = 0.0
 
-    if (Input.is_action_just_released("jump") or not touch_jump_held) and velocity.y < 0.0 and not Input.is_action_pressed("jump") and jump_buffer_time <= 0.0:
+    if (Input.is_action_just_released("jump") or touch_jump_release_pending) and velocity.y < 0.0:
         velocity.y *= 0.52
+        touch_jump_release_pending = false
 
     if Input.is_action_just_pressed("dodge"):
         request_dodge()
@@ -155,7 +157,7 @@ func set_touch(action: String, pressed: bool) -> void:
             if pressed:
                 touch_jump = true
             elif velocity.y < 0.0:
-                velocity.y *= 0.52
+                touch_jump_release_pending = true
 
 func restore_at_checkpoint(spawn_position: Vector2) -> void:
     global_position = spawn_position
@@ -171,6 +173,7 @@ func restore_at_checkpoint(spawn_position: Vector2) -> void:
     touch_right = false
     touch_jump = false
     touch_jump_held = false
+    touch_jump_release_pending = false
     health_changed.emit(health, MAX_HEALTH)
     queue_redraw()
 
