@@ -9,6 +9,7 @@ const CHECKPOINT_X := 1650.0
 
 var player: HollowPlayer
 var enemy: EchoStalker
+var enemy_guardian: EchoStalker
 var fragment_taken := false
 var checkpoint_position := Vector2(120, 570)
 var checkpoint_activated := false
@@ -70,6 +71,12 @@ func _spawn_characters() -> void:
     enemy.died.connect(_on_enemy_died)
     add_child(enemy)
 
+    enemy_guardian = ENEMY_SCENE.instantiate() as EchoStalker
+    enemy_guardian.position = Vector2(2040, 590)
+    enemy_guardian.speed = 72.0
+    enemy_guardian.died.connect(_on_enemy_died)
+    add_child(enemy_guardian)
+
 func _build_hud() -> void:
     var layer := CanvasLayer.new()
     add_child(layer)
@@ -92,7 +99,7 @@ func _build_hud() -> void:
     objective_label.add_theme_font_size_override("font_size", 16)
     column.add_child(objective_label)
     enemy_health_label = Label.new()
-    enemy_health_label.text = "CRIATURA  ♥ ♥ ♥"
+    enemy_health_label.text = "VIGIAS  ♥ ♥ ♥  /  ♥ ♥ ♥"
     enemy_health_label.add_theme_font_size_override("font_size", 16)
     column.add_child(enemy_health_label)
 
@@ -177,17 +184,31 @@ func _on_viewport_resized() -> void:
     queue_redraw()
 
 func _on_player_attack() -> void:
-    if game_over or not is_instance_valid(enemy) or not enemy.alive:
+    if game_over:
         return
     var reach := 100.0
-    if absf(enemy.global_position.x - player.global_position.x) <= reach and absf(enemy.global_position.y - player.global_position.y) < 100.0:
-        if signf(enemy.global_position.x - player.global_position.x) == float(player.facing):
-            enemy.receive_hit()
-        enemy_health_label.text = "CRIATURA  " + "♥ ".repeat(enemy.health) + "♡ ".repeat(3 - enemy.health)
+    for target in [enemy, enemy_guardian]:
+        if not is_instance_valid(target) or not target.alive:
+            continue
+        if absf(target.global_position.x - player.global_position.x) <= reach and absf(target.global_position.y - player.global_position.y) < 100.0:
+            if signf(target.global_position.x - player.global_position.x) == float(player.facing):
+                target.receive_hit()
+    _update_enemy_hud()
+
+func _update_enemy_hud() -> void:
+    var first := "♥ ".repeat(enemy.health) + "♡ ".repeat(3 - enemy.health) if enemy.alive else "DERROTADO"
+    var second := "♥ ".repeat(enemy_guardian.health) + "♡ ".repeat(3 - enemy_guardian.health) if enemy_guardian.alive else "DERROTADO"
+    enemy_health_label.text = "VIGIAS  " + first + " / " + second
 
 func _on_enemy_died() -> void:
-    objective_label.text = "FRAGMENTO DISPONÍVEL — SIGA À DIREITA"
-    enemy_health_label.text = "CRIATURA DERROTADA"
+    _update_enemy_hud()
+    if _all_enemies_defeated():
+        objective_label.text = "CAMINHO ABERTO — SIGA À DIREITA"
+    else:
+        objective_label.text = "UM VIGIA CAIU — RESTA OUTRO"
+
+func _all_enemies_defeated() -> bool:
+    return is_instance_valid(enemy) and is_instance_valid(enemy_guardian) and not enemy.alive and not enemy_guardian.alive
 
 func _on_health_changed(current: int, maximum: int) -> void:
     health_label.text = "VIDA  " + "♥ ".repeat(current) + "♡ ".repeat(maximum - current)
@@ -228,12 +249,15 @@ func _process(delta: float) -> void:
     if player.global_position.y > 850:
         player.take_damage(player.health)
         return
-    if enemy != null and enemy.alive and contact_cooldown <= 0.0 and player.global_position.distance_to(enemy.global_position) < 48.0:
-        player.take_damage()
-        contact_cooldown = 0.9
+    if contact_cooldown <= 0.0:
+        for target in [enemy, enemy_guardian]:
+            if is_instance_valid(target) and target.alive and player.global_position.distance_to(target.global_position) < 48.0:
+                player.take_damage()
+                contact_cooldown = 0.9
+                break
     if fragment_taken:
         return
-    if enemy != null and not enemy.alive and fragment_area.has_point(player.global_position):
+    if _all_enemies_defeated() and fragment_area.has_point(player.global_position):
         fragment_taken = true
         fragment_counter.text = "ECO  1/1"
         objective_label.text = "ECO RECUPERADO — CAPÍTULO CONCLUÍDO"
@@ -261,6 +285,6 @@ func _draw() -> void:
     draw_circle(Vector2(CHECKPOINT_X, 548), 6.0, Color("a7f3cf") if checkpoint_activated else Color("526b65"))
     for landmark_x in [850.0, 1680.0, 2350.0]:
         draw_circle(Vector2(landmark_x, 610), 5.0, Color(0.55, 0.82, 0.72, 0.25))
-    if not fragment_taken and enemy != null and not enemy.alive:
+    if not fragment_taken and _all_enemies_defeated():
         draw_circle(fragment_area.position + fragment_area.size / 2.0, 24.0, Color(0.56, 0.94, 0.78, 0.16))
         draw_circle(fragment_area.position + fragment_area.size / 2.0, 12.0, Color("a7f3cf"))
