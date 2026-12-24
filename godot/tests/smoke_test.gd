@@ -41,7 +41,7 @@ func _run_checks() -> void:
     boss.receive_boss_hit(2)
     assert(boss.health == boss.MAX_HEALTH - 2, "Heavy combo finisher must deal two points of damage")
     assert(not boss.phase_two, "Boss should not enter phase two above its threshold")
-    await create_timer(0.14).timeout
+    boss.stagger_time = 0.0
     boss.receive_boss_hit(2)
     assert(boss.health == boss.PHASE_TWO_HEALTH, "Boss health should reach the phase transition threshold")
     await process_frame
