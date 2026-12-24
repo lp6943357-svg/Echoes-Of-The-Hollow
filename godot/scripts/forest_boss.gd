@@ -73,6 +73,18 @@ func _process(delta: float) -> void:
     global_position.x += knockback_velocity * delta
     queue_redraw()
 
+func restore_defeated() -> void:
+    activated = true
+    health = 0
+    alive = false
+    hit_flash = 0.0
+    attack_cooldown = 0.0
+    attack_windup = 0.0
+    attack_lunge = 0.0
+    stagger_time = 0.0
+    knockback_velocity = 0.0
+    queue_redraw()
+
 func receive_boss_hit(amount: int = 1) -> void:
     if not alive or not activated or stagger_time > 0.0:
         return

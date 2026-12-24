@@ -73,6 +73,8 @@ func _run_checks() -> void:
     root.add_child(stalker)
     stalker.receive_hit(2)
     assert(stalker.health == 1, "Combo-scaled damage must reduce a stalker by two health")
+    stalker.restore_defeated()
+    assert(not stalker.alive and stalker.health == 0, "Restoring a defeated sentry must clear its combat state")
 
     var boss := BOSS_SCENE.instantiate() as ForestWarden
     root.add_child(boss)
@@ -87,6 +89,8 @@ func _run_checks() -> void:
     boss.receive_boss_hit(2)
     assert(boss.health == boss.PHASE_TWO_HEALTH, "Boss health should reach the phase transition threshold")
     boss._process(0.016)
+    boss.restore_defeated()
+    assert(not boss.alive and boss.health == 0 and boss.activated, "Restoring a defeated boss must preserve its defeated state")
     assert(boss.phase_two, "Boss must enter its aggressive second phase at half health")
 
     var main_scene := MAIN_SCENE.instantiate()

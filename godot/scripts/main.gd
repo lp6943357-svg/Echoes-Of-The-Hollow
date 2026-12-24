@@ -177,17 +177,13 @@ func _spawn_characters() -> void:
 
     # Restore defeated encounters so leaving the game never resets chapter combat.
     if saved_enemy_defeated:
-        enemy.health = 0
-        enemy.alive = false
+        enemy.restore_defeated()
     if saved_guardian_defeated:
-        enemy_guardian.health = 0
-        enemy_guardian.alive = false
+        enemy_guardian.restore_defeated()
     if saved_enemy_defeated and saved_guardian_defeated:
-        forest_boss.activated = true
+        forest_boss.activate()
     if saved_boss_defeated:
-        forest_boss.activated = true
-        forest_boss.health = 0
-        forest_boss.alive = false
+        forest_boss.restore_defeated()
     _update_enemy_hud()
     if saved_boss_defeated:
         objective_label.text = "GUARDIÃO DERROTADO — RECUPERE O FRAGMENTO"
