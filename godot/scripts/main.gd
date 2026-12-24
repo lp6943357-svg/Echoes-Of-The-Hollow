@@ -222,7 +222,7 @@ func _build_hud() -> void:
     memory_counter.offset_top = 58
     memory_counter.offset_bottom = 88
     memory_counter.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-    memory_counter.text = "MEMÓRIA  0/3"
+    memory_counter.text = "MEMÓRIA  " + str(memory_shards_found.count(true)) + "/3"
     memory_counter.add_theme_font_size_override("font_size", 16)
     root.add_child(memory_counter)
 
