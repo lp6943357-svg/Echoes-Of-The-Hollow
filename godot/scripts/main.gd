@@ -276,8 +276,12 @@ func _update_enemy_hud() -> void:
 
 func _on_enemy_died() -> void:
     _update_enemy_hud()
-    if not enemy.alive or not enemy_guardian.alive:
-        objective_label.text = "OS VIGIAS ESTÃO CAINDO — SIGA ADIANTE"
+    if not enemy.alive and not enemy_guardian.alive:
+        forest_boss.activate()
+        objective_label.text = "O GUARDIÃO DESPERTOU — PREPARE-SE"
+        message_label.text = "UMA PRESENÇA ANTIGA SE ERGUE"
+    elif not enemy.alive or not enemy_guardian.alive:
+        objective_label.text = "UM VIGIA CAIU — RESTA OUTRO"
 
 func _all_enemies_defeated() -> bool:
     return is_instance_valid(enemy) and is_instance_valid(enemy_guardian) and is_instance_valid(forest_boss) and not enemy.alive and not enemy_guardian.alive and not forest_boss.alive
