@@ -12,7 +12,9 @@ Este é o início da versão nativa em **Godot 4**, com orientação horizontal 
 - Teclado: A/D ou setas para mover; Espaço/W para pular (soltar antes reduz a altura); J para atacar; Shift para esquivar.
 - Tela touch: botões na parte inferior da tela para mover, pular, atacar e esquivar. Segurar e soltar PULAR controla a altura do salto.
 - Botão de pausa no canto superior direito: continuar ou reiniciar a região.
-- A câmera lateral acompanha o protagonista com suavização e limites do mundo.
+- A câmera lateral acompanha o protagonista com suavização e limites do mundo; o personagem fica enquadrado abaixo do centro para enxergar melhor o caminho.
+- A Floresta dos Ecos usa três camadas de parallax (montanhas distantes, árvores próximas e névoa) para dar profundidade ao deslocamento.
+- Esquivar produz um rastro luminoso; golpes inimigos que acertam causam recuo físico no protagonista.
 - Ecos curativos opcionais aparecem pelo caminho; recolha-os para recuperar um ponto de vida.
 - O combate corpo a corpo tem uma sequência de três golpes: dois cortes rápidos e um finalizador mais forte e de maior alcance. Encadeie os ataques dentro da janela do combo.
 - Os Vigias detectam o protagonista, perseguem dentro de uma área limitada e anunciam o bote antes de avançar. O dano acontece durante o bote, dando uma janela para esquivar.
