@@ -19,25 +19,3 @@ renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/default_filters/use_nearest_mipmap_filter=false
 environment/defaults/default_clear_color=Color(0.035, 0.055, 0.065, 1)
-
-[input]
-move_left={
-"deadzone": 0.2,
-"events": [Object(InputEventKey,"physical_keycode":65), Object(InputEventKey,"physical_keycode":4194311)]
-}
-move_right={
-"deadzone": 0.2,
-"events": [Object(InputEventKey,"physical_keycode":68), Object(InputEventKey,"physical_keycode":4194313)]
-}
-jump={
-"deadzone": 0.2,
-"events": [Object(InputEventKey,"physical_keycode":32), Object(InputEventKey,"physical_keycode":87), Object(InputEventKey,"physical_keycode":4194309)]
-}
-attack={
-"deadzone": 0.2,
-"events": [Object(InputEventKey,"physical_keycode":74)]
-}
-dodge={
-"deadzone": 0.2,
-"events": [Object(InputEventKey,"physical_keycode":_SHIFT)]
-}
