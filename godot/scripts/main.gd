@@ -41,6 +41,7 @@ func _ready() -> void:
     _load_memory_shards()
     _build_world()
     _build_hud()
+    checkpoint_label.text = "MARCO  ATIVADO" if checkpoint_activated else "MARCO  NÃO ATIVADO"
     _spawn_characters()
     _build_touch_controls()
     get_viewport().size_changed.connect(_on_viewport_resized)
@@ -77,6 +78,7 @@ func _build_world() -> void:
 func _build_parallax() -> void:
     var background := ParallaxBackground.new()
     background.scroll_ignore_camera_zoom = true
+    background.z_index = -10
     add_child(background)
 
     var distant_layer := ParallaxLayer.new()
@@ -432,6 +434,7 @@ func _activate_checkpoint() -> void:
     checkpoint_activated = true
     checkpoint_position = Vector2(CHECKPOINT_X, 570)
     var save := ConfigFile.new()
+    save.load(SAVE_PATH)
     save.set_value("progress", "checkpoint_x", checkpoint_position.x)
     var result := save.save(SAVE_PATH)
     checkpoint_label.text = "MARCO  ATIVADO" if result == OK else "MARCO  ATIVO (SEM SALVAR)"
@@ -492,15 +495,11 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
     draw_rect(Rect2(0, 0, WORLD_WIDTH, 720), Color("0b1519"))
-    for i in range(19):
-        var x := float(i) * 170.0
-        var peak_y := 290.0 + float(i % 3) * 45.0
-        draw_colored_polygon(PackedVector2Array([
-            Vector2(x - 80, FLOOR_Y), Vector2(x + 25, peak_y),
-            Vector2(x + 120, FLOOR_Y)
-        ]), Color(0.08, 0.16, 0.17, 0.72))
-        draw_line(Vector2(x + 25, peak_y + 40), Vector2(x + 25, FLOOR_Y), Color("263e3c"), 5.0)
-        draw_circle(Vector2(x + 75, 170 + float(i % 4) * 55), 2.0, Color(0.65, 0.88, 0.76, 0.42))
+    for i in range(34):
+        var x := float(i) * 79.0 + float((i * 37) % 29)
+        var y := 110.0 + float((i * 53) % 280)
+        var twinkle := 0.25 + 0.25 * sin(Time.get_ticks_msec() / 470.0 + float(i))
+        draw_circle(Vector2(x, y), 1.5 if i % 4 else 2.2, Color(0.65, 0.88, 0.76, twinkle))
     draw_rect(Rect2(0, FLOOR_Y, WORLD_WIDTH, 70), Color("202b2b"))
     for i in range(58):
         var x := float(i) * 46.0
