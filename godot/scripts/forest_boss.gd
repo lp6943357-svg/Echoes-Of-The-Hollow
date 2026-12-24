@@ -73,7 +73,7 @@ func _process(delta: float) -> void:
     global_position.x += knockback_velocity * delta
     queue_redraw()
 
-func receive_hit(amount: int = 1) -> void:
+func receive_boss_hit(amount: int = 1) -> void:
     if not alive or not activated or stagger_time > 0.0:
         return
     health = maxi(0, health - amount)
