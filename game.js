@@ -1,118 +1,338 @@
 (() => {
-  const W = 960, H = 540;
-  let sceneRef;
-  const held = {left:false,right:false,attack:false};
-  let started = false;
+  const WIDTH = 960;
+  const HEIGHT = 540;
+  const WORLD_WIDTH = 2200;
+  const held = { left: false, right: false, attack: false };
+  let sceneRef = null;
 
   class ForestScene extends Phaser.Scene {
-    constructor(){ super('forest'); this.hp=3; this.memories=0; this.invulnerable=0; this.attackCooldown=0; this.dodgeTimer=0; }
-    create(){
-      sceneRef=this;
-      this.physics.world.setBounds(0,0,2200,540);
-      this.cameras.main.setBounds(0,0,2200,540);
-      this.makeWorld();
-      this.platforms=this.physics.add.staticGroup();
-      const ground=this.add.rectangle(1100,520,2200,70,0x172321).setOrigin(.5);
-      this.physics.add.existing(ground,true); this.platforms.add(ground);
-      this.add.rectangle(1100,484,2200,3,0x667466,.55);
-      this.player=this.makeHero(145,430);
-      this.physics.add.collider(this.player,this.platforms);
-      this.enemy=this.makeEnemy(720,438);
-      this.physics.add.collider(this.enemy,this.platforms);
-      this.physics.add.overlap(this.player,this.enemy,()=>this.enemyContact());
-      this.memory=this.add.container(1550,420);
-      const glow=this.add.circle(0,0,22,0x9de4cf,.13);
-      const shard=this.add.polygon(0,0,[0,-17,9,-3,0,18,-9,-3],0xb5e9d5).setStrokeStyle(2,0xe0fff0);
-      this.memory.add([glow,shard]);
-      this.physics.add.existing(this.memory);
-      this.memory.body.setCircle(20);
-      this.physics.add.overlap(this.player,this.memory,()=>this.collectMemory(),null,this);
-      this.cursors=this.input.keyboard.createCursorKeys();
-      this.keys=this.input.keyboard.addKeys('A,D,W,J,SHIFT,SPACE');
-      this.cameras.main.startFollow(this.player,true,.08,.08);
-      this.cameras.main.setZoom(1);
-      this.addParticles();
+    constructor() {
+      super("forest");
+      this.hp = 3;
+      this.memories = 0;
+      this.invulnerable = 0;
+      this.dodgeTimer = 0;
+      this.lastAttack = -1000;
+      this.gameState = "playing";
+    }
+
+    create() {
+      sceneRef = this;
+      this.physics.world.setBounds(0, 0, WORLD_WIDTH, HEIGHT);
+      this.cameras.main.setBounds(0, 0, WORLD_WIDTH, HEIGHT);
+      this.createForest();
+
+      this.ground = this.physics.add.staticImage(WORLD_WIDTH / 2, 520, "__WHITE");
+      this.ground.setVisible(false).setDisplaySize(WORLD_WIDTH, 70).refreshBody();
+      this.player = this.createHero(145, 420);
+      this.physics.add.collider(this.player, this.ground);
+
+      this.enemy = this.createEnemy(720, 430);
+      this.physics.add.collider(this.enemy, this.ground);
+      this.physics.add.overlap(this.player, this.enemy, this.onEnemyContact, null, this);
+
+      this.createMemory(1510, 420);
+      this.createExit(2070, 430);
+
+      this.cursors = this.input.keyboard.createCursorKeys();
+      this.keys = this.input.keyboard.addKeys("A,D,W,J,SHIFT,SPACE,R");
+      this.input.keyboard.on("keydown-R", () => this.restartRun());
+
+      this.cameras.main.startFollow(this.player, true, 0.08, 0.08);
+      this.cameras.main.setDeadzone(220, 90);
+      this.createMotes();
       this.updateHud();
-      this.input.keyboard.on('keydown-R',()=>this.resetGame());
+      this.showObjective("DERROTE A CRIATURA E ENCONTRE O FRAGMENTO");
     }
-    makeWorld(){
-      const bg=this.add.graphics();
-      bg.fillGradientStyle(0x142522,0x142522,0x0a1114,0x0a1114,1); bg.fillRect(0,0,2200,540);
-      for(let i=0;i<40;i++){
-        const x=i*62+Phaser.Math.Between(-25,25),h=Phaser.Math.Between(130,340),w=Phaser.Math.Between(20,55);
-        bg.fillStyle(i%3===0?0x20352e:0x14231f,.8); bg.fillEllipse(x,450-h/2,w,h);
-        bg.fillStyle(0x31483a,.32); bg.fillEllipse(x-8,450-h/2,w*.35,h*.8);
+
+    createForest() {
+      const bg = this.add.graphics();
+      bg.fillGradientStyle(0x1b3029, 0x172722, 0x0a1214, 0x080e11, 1);
+      bg.fillRect(0, 0, WORLD_WIDTH, HEIGHT);
+
+      // Silhuetas em camadas criam profundidade sem depender de imagens externas.
+      for (let i = 0; i < 46; i++) {
+        const x = i * 51 + Phaser.Math.Between(-18, 18);
+        const h = Phaser.Math.Between(150, 390);
+        const w = Phaser.Math.Between(22, 58);
+        bg.fillStyle(i % 3 === 0 ? 0x294237 : 0x14251f, 0.8);
+        bg.fillEllipse(x, 470 - h / 2, w, h);
+        bg.fillStyle(0x526b50, 0.13);
+        bg.fillEllipse(x - 9, 470 - h / 2, w * 0.28, h * 0.72);
       }
-      for(let i=0;i<16;i++){
-        const x=i*145+40;
-        bg.lineStyle(3,0x0a1513,.9); bg.beginPath(); bg.moveTo(x,0); bg.lineTo(x+Phaser.Math.Between(-30,30),500); bg.strokePath();
+      for (let i = 0; i < 18; i++) {
+        const x = i * 130 + 30;
+        bg.lineStyle(4, 0x091310, 0.8);
+        bg.beginPath();
+        bg.moveTo(x, 0);
+        bg.lineTo(x + Phaser.Math.Between(-28, 28), 500);
+        bg.strokePath();
       }
-      for(let i=0;i<30;i++) this.add.circle(Phaser.Math.Between(0,2200),Phaser.Math.Between(80,420),Phaser.Math.Between(1,3),0xa8cdb4,.18);
-      this.add.rectangle(1100,500,2200,80,0x0a1212).setDepth(1);
+      this.add.rectangle(WORLD_WIDTH / 2, 500, WORLD_WIDTH, 80, 0x0b1513).setDepth(1);
+      this.add.rectangle(WORLD_WIDTH / 2, 481, WORLD_WIDTH, 3, 0x71816b, 0.38).setDepth(2);
     }
-    makeHero(x,y){
-      const c=this.add.container(x,y);
-      const shadow=this.add.ellipse(0,28,43,10,0x020706,.6);
-      const cloak=this.add.triangle(0,4,-21,-20,21,-20,0,34,0x273b36).setStrokeStyle(2,0x60786a);
-      const body=this.add.ellipse(0,-7,30,38,0x53695d).setStrokeStyle(2,0x9bad91);
-      const hood=this.add.circle(0,-24,18,0x172421).setStrokeStyle(2,0x839b88);
-      const face=this.add.ellipse(0,-22,19,15,0x080f10);
-      const eye1=this.add.ellipse(-5,-23,4,7,0xa5efd0),eye2=this.add.ellipse(5,-23,4,7,0xa5efd0);
-      const blade=this.add.rectangle(22,0,27,4,0xb9c7b8).setAngle(-25).setOrigin(0,0.5);
-      c.add([shadow,cloak,body,hood,face,eye1,eye2,blade]); c.setSize(32,58);
-      this.physics.add.existing(c);
-      c.body.setSize(25,50).setOffset(-12,-25).setCollideWorldBounds(true);
-      c.parts={cloak,body,hood,eye1,eye2,blade,shadow};
-      return c;
+
+    createHero(x, y) {
+      const hero = this.add.container(x, y);
+      const shadow = this.add.ellipse(0, 29, 43, 10, 0x020706, 0.58);
+      const cloak = this.add.triangle(0, 5, -22, -20, 22, -20, 0, 36, 0x273b36)
+        .setStrokeStyle(2, 0x718b78);
+      const body = this.add.ellipse(0, -7, 30, 38, 0x53695d).setStrokeStyle(2, 0xa4b69a);
+      const hood = this.add.circle(0, -25, 18, 0x172421).setStrokeStyle(2, 0x91a78f);
+      const face = this.add.ellipse(0, -23, 19, 15, 0x080f10);
+      const eyeL = this.add.ellipse(-5, -24, 4, 7, 0xa5efd0);
+      const eyeR = this.add.ellipse(5, -24, 4, 7, 0xa5efd0);
+      const blade = this.add.rectangle(22, 0, 28, 4, 0xc4d4c5).setAngle(-25).setOrigin(0, 0.5);
+      hero.add([shadow, cloak, body, hood, face, eyeL, eyeR, blade]);
+      hero.parts = { shadow, cloak, body, hood, eyeL, eyeR, blade };
+      this.physics.add.existing(hero);
+      hero.body.setSize(25, 50).setOffset(-12, -25).setCollideWorldBounds(true);
+      return hero;
     }
-    makeEnemy(x,y){
-      const c=this.add.container(x,y);
-      c.add([this.add.ellipse(0,18,42,12,0x020606,.6),this.add.ellipse(0,0,42,30,0x5a3436).setStrokeStyle(2,0x9c6860),this.add.circle(-10,-5,4,0xf0b58c),this.add.circle(10,-5,4,0xf0b58c),this.add.triangle(0,-17,-12,-8,12,-8,0,10,0x2a191b)]);
-      this.physics.add.existing(c); c.body.setSize(38,28).setOffset(-19,-5).setCollideWorldBounds(true); c.hp=3; c.direction=-1; return c;
+
+    createEnemy(x, y) {
+      const enemy = this.add.container(x, y);
+      enemy.add([
+        this.add.ellipse(0, 18, 42, 12, 0x020606, 0.6),
+        this.add.ellipse(0, 0, 42, 30, 0x5a3436).setStrokeStyle(2, 0xa87868),
+        this.add.circle(-10, -5, 4, 0xf0b58c),
+        this.add.circle(10, -5, 4, 0xf0b58c),
+        this.add.triangle(0, -17, -12, -8, 12, -8, 0, 10, 0x2a191b)
+      ]);
+      this.physics.add.existing(enemy);
+      enemy.body.setSize(38, 28).setOffset(-19, -5).setCollideWorldBounds(true);
+      enemy.hp = 3;
+      enemy.nextContact = 0;
+      return enemy;
     }
-    addParticles(){
-      this.motes=[];
-      for(let i=0;i<35;i++){const p=this.add.circle(Phaser.Math.Between(0,2200),Phaser.Math.Between(30,500),Phaser.Math.Between(1,2),0xb9d8c3,.45).setDepth(3);this.motes.push(p);}
+
+    createMemory(x, y) {
+      this.memory = this.add.container(x, y);
+      this.memory.add([
+        this.add.circle(0, 0, 28, 0x9de4cf, 0.12),
+        this.add.circle(0, 0, 18, 0x9de4cf, 0.08),
+        this.add.polygon(0, 0, [0, -18, 10, -3, 0, 18, -10, -3], 0xb5e9d5)
+          .setStrokeStyle(2, 0xe0fff0)
+      ]);
+      this.tweens.add({ targets: this.memory, y: y - 9, duration: 1500, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+      this.physics.add.existing(this.memory);
+      this.memory.body.setAllowGravity(false).setCircle(20);
+      this.physics.add.overlap(this.player, this.memory, this.collectMemory, null, this);
     }
-    update(t,dt){
-      if(!this.player?.active)return;
-      const b=this.player.body, left=this.cursors.left.isDown||this.keys.A.isDown||held.left, right=this.cursors.right.isDown||this.keys.D.isDown||held.right;
-      const speed=this.dodgeTimer>0?430:190;
-      if(left){b.setVelocityX(-speed);this.player.setScale(-1,1);} else if(right){b.setVelocityX(speed);this.player.setScale(1,1);} else b.setVelocityX(Phaser.Math.Linear(b.velocity.x,0,.22));
-      const jump=Phaser.Input.Keyboard.JustDown(this.cursors.up)||Phaser.Input.Keyboard.JustDown(this.keys.W)||Phaser.Input.Keyboard.JustDown(this.keys.SPACE);
-      if(jump&&b.blocked.down)b.setVelocityY(-430);
-      if((Phaser.Input.Keyboard.JustDown(this.keys.SHIFT)||this.dodgePressed)&&this.dodgeTimer<=0){this.dodgeTimer=230;this.invulnerable=420;this.dodgePressed=false;}
-      if(this.dodgeTimer>0)this.dodgeTimer-=dt;
-      if(this.invulnerable>0){this.invulnerable-=dt;this.player.setAlpha(Math.floor(t/70)%2?.45:1);}else this.player.setAlpha(1);
-      if((Phaser.Input.Keyboard.JustDown(this.keys.J)||held.attack)&&t-this.attackCooldown>420){this.attackCooldown=t;this.attack();}
-      if(this.enemy?.active){const dx=this.player.x-this.enemy.x;if(Math.abs(dx)<250){this.enemy.body.setVelocityX(Math.sign(dx)*55);this.enemy.setScale(dx<0?-1:1,1);}else this.enemy.body.setVelocityX(0);}
-      this.motes.forEach((p,i)=>{p.x+=Math.sin(t/900+i)*.18;p.y-=.12;if(p.y<15)p.y=520;});
-      if(this.enemy?.active)this.enemy.rotation=Math.sin(t/220)*.025;
+
+    createExit(x, y) {
+      this.exit = this.add.container(x, y);
+      this.exit.add([
+        this.add.ellipse(0, 0, 70, 92, 0x8ed6b8, 0.07),
+        this.add.ellipse(0, 0, 43, 72, 0x8ed6b8, 0.1).setStrokeStyle(2, 0x8ed6b8, 0.55),
+        this.add.ellipse(0, 0, 25, 55, 0x9be8ca, 0.14)
+      ]);
+      this.exit.setAlpha(0.35);
+      this.physics.add.existing(this.exit);
+      this.exit.body.setAllowGravity(false).setSize(42, 72);
+      this.physics.add.overlap(this.player, this.exit, this.enterExit, null, this);
     }
-    attack(){
-      const e=this.enemy;if(!e?.active)return;
-      const dir=this.player.scaleX;
-      if(Math.abs(e.x-this.player.x)<78&&Math.abs(e.y-this.player.y)<60&&Math.sign(e.x-this.player.x)===dir){
-        e.hp--;e.setTint(0xffffff);this.time.delayedCall(100,()=>e?.active&&e.clearTint());
-        e.body.setVelocityX(dir*230);e.body.setVelocityY(-90);
-        if(e.hp<=0){e.destroy();this.enemy=null;this.add.text(720,385,'ECO SILENCIADO',{fontFamily:'Cinzel',fontSize:'13px',color:'#d5c4a0'}).setDepth(5);}
+
+    createMotes() {
+      this.motes = [];
+      for (let i = 0; i < 42; i++) {
+        const mote = this.add.circle(
+          Phaser.Math.Between(0, WORLD_WIDTH),
+          Phaser.Math.Between(25, 470),
+          Phaser.Math.Between(1, 2),
+          0xb9d8c3,
+          Phaser.Math.FloatBetween(0.18, 0.48)
+        ).setDepth(4);
+        this.motes.push(mote);
       }
     }
-    enemyContact(){
-      if(this.invulnerable>0||!this.enemy?.active||this.player.y+12<this.enemy.y-18)return;
-      this.hp--;this.invulnerable=950;this.player.body.setVelocityY(-210);this.player.body.setVelocityX(this.player.x<this.enemy.x?-220:220);this.updateHud();
-      if(this.hp<=0){this.add.text(this.player.x,this.player.y-80,'A FLORESTA TE RECLAMA\nPressione R para recomeçar',{fontFamily:'Cinzel',fontSize:'18px',color:'#e4c7a3',align:'center'}).setOrigin(.5).setScrollFactor(0).setDepth(10);this.physics.pause();}
+
+    update(time, delta) {
+      if (!this.player || this.gameState !== "playing") return;
+      const body = this.player.body;
+      const left = this.cursors.left.isDown || this.keys.A.isDown || held.left;
+      const right = this.cursors.right.isDown || this.keys.D.isDown || held.right;
+      const speed = this.dodgeTimer > 0 ? 420 : 190;
+
+      if (left !== right) {
+        body.setVelocityX(left ? -speed : speed);
+        this.player.setScale(left ? -1 : 1, 1);
+      } else {
+        body.setVelocityX(Phaser.Math.Linear(body.velocity.x, 0, 0.22));
+      }
+
+      const jumpPressed = Phaser.Input.Keyboard.JustDown(this.cursors.up) ||
+        Phaser.Input.Keyboard.JustDown(this.keys.W) ||
+        Phaser.Input.Keyboard.JustDown(this.keys.SPACE) || this.jumpQueued;
+      if (jumpPressed && body.blocked.down) body.setVelocityY(-430);
+      this.jumpQueued = false;
+
+      if ((Phaser.Input.Keyboard.JustDown(this.keys.SHIFT) || this.dodgeQueued) && this.dodgeTimer <= 0) {
+        this.dodgeTimer = 240;
+        this.invulnerable = Math.max(this.invulnerable, 420);
+        this.dodgeQueued = false;
+      }
+      this.dodgeTimer = Math.max(0, this.dodgeTimer - delta);
+      this.invulnerable = Math.max(0, this.invulnerable - delta);
+      this.player.setAlpha(this.invulnerable > 0 && Math.floor(time / 70) % 2 ? 0.42 : 1);
+
+      if ((Phaser.Input.Keyboard.JustDown(this.keys.J) || held.attack) && time - this.lastAttack > 390) {
+        this.lastAttack = time;
+        this.attack();
+      }
+
+      if (this.enemy?.active) {
+        const dx = this.player.x - this.enemy.x;
+        if (Math.abs(dx) < 260) {
+          this.enemy.body.setVelocityX(Math.sign(dx) * 48);
+          this.enemy.setScale(dx < 0 ? -1 : 1, 1);
+        } else {
+          this.enemy.body.setVelocityX(0);
+        }
+      }
+
+      this.motes.forEach((mote, i) => {
+        mote.x += Math.sin(time / 900 + i) * 0.18;
+        mote.y -= 0.12;
+        if (mote.y < 12) mote.y = 510;
+      });
     }
-    collectMemory(){if(!this.memory?.active)return;this.memory.destroy();this.memories++;document.getElementById('objective').textContent='FRAGMENTO RECUPERADO — SIGA EM FRENTE';this.updateHud();}
-    updateHud(){document.getElementById('health').innerHTML=[0,1,2].map(i=>'<span class="'+(i>=this.hp?'empty':'')+'"></span>').join('');document.getElementById('memory-count').textContent=this.memories;}
-    resetGame(){this.scene.restart();this.physics.resume();}
+
+    attack() {
+      const enemy = this.enemy;
+      if (!enemy?.active) return;
+      const direction = this.player.scaleX;
+      const dx = enemy.x - this.player.x;
+      const dy = Math.abs(enemy.y - this.player.y);
+      if (Math.abs(dx) > 92 || dy > 66 || Math.sign(dx) !== direction) return;
+
+      enemy.hp -= 1;
+      enemy.setTint(0xffffff);
+      this.time.delayedCall(110, () => { if (enemy.active) enemy.clearTint(); });
+      enemy.body.setVelocity(direction * 210, -95);
+      this.player.parts.blade.setAngle(direction > 0 ? 28 : 152);
+      this.time.delayedCall(130, () => {
+        if (this.player?.active) this.player.parts.blade.setAngle(direction > 0 ? -25 : 205);
+      });
+
+      if (enemy.hp <= 0) {
+        enemy.destroy();
+        this.enemy = null;
+        this.showObjective("A CRIATURA CAIU — RECUPERE O FRAGMENTO");
+      }
+    }
+
+    onEnemyContact() {
+      if (!this.enemy?.active || this.invulnerable > 0 || this.gameState !== "playing") return;
+      const now = this.time.now;
+      if (now < this.enemy.nextContact) return;
+      this.enemy.nextContact = now + 850;
+      this.hp = Math.max(0, this.hp - 1);
+      this.invulnerable = 950;
+      this.player.body.setVelocityY(-220);
+      this.player.body.setVelocityX(this.player.x < this.enemy.x ? -230 : 230);
+      this.updateHud();
+      if (this.hp <= 0) this.finishRun(false);
+    }
+
+    collectMemory() {
+      if (!this.memory?.active || this.gameState !== "playing") return;
+      this.memory.destroy();
+      this.memory = null;
+      this.memories = 1;
+      this.exit.setAlpha(1);
+      this.tweens.add({ targets: this.exit, alpha: 0.55, duration: 700, yoyo: true, repeat: -1 });
+      this.updateHud();
+      this.showObjective("FRAGMENTO RECUPERADO — ALCANCE O PORTAL");
+    }
+
+    enterExit() {
+      if (this.memories < 1 || this.gameState !== "playing") return;
+      this.finishRun(true);
+    }
+
+    finishRun(won) {
+      this.gameState = won ? "won" : "lost";
+      this.physics.pause();
+      this.player.setTint(won ? 0xb8f0d0 : 0x8a5555);
+      const title = won ? "ECO RECUPERADO" : "A FLORESTA TE RECLAMOU";
+      const subtitle = won
+        ? "O primeiro fragmento voltou a despertar.\nSua jornada está apenas começando."
+        : "Sua luz se apagou entre as raízes.\nPressione R para tentar novamente.";
+      document.getElementById("objective").textContent = won ? "CAPÍTULO CONCLUÍDO" : "FIM DE JOGO";
+      const panel = document.getElementById("result");
+      if (panel) {
+        panel.querySelector("h2").textContent = title;
+        panel.querySelector("p").textContent = subtitle;
+        panel.classList.add("visible");
+      }
+    }
+
+    showObjective(message) {
+      const objective = document.getElementById("objective");
+      if (objective) objective.textContent = message;
+    }
+
+    updateHud() {
+      const health = document.getElementById("health");
+      const count = document.getElementById("memory-count");
+      if (health) health.innerHTML = [0, 1, 2]
+        .map(i => '<span class="' + (i >= this.hp ? "empty" : "") + '"></span>').join("");
+      if (count) count.textContent = String(this.memories);
+    }
+
+    restartRun() {
+      if (this.gameState === "playing" && this.hp > 0) return;
+      document.getElementById("result")?.classList.remove("visible");
+      this.scene.restart();
+      this.physics.resume();
+    }
   }
-  const game=new Phaser.Game({type:Phaser.AUTO,parent:'game',width:W,height:H,backgroundColor:'#101c1c',physics:{default:'arcade',arcade:{gravity:{y:950},debug:false}},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:[ForestScene]});
-  document.getElementById('start-button').addEventListener('click',()=>{started=true;document.getElementById('intro').classList.add('hidden');document.getElementById('hud').classList.add('visible');});
-  document.querySelectorAll('.mobile-controls button').forEach(btn=>{
-    const key=btn.dataset.key;
-    const down=e=>{e.preventDefault();if(key==='left'||key==='right')held[key]=true;else if(key==='attack')held.attack=true;else if(key==='jump'&&sceneRef?.player?.body?.blocked.down)sceneRef.player.body.setVelocityY(-430);else if(key==='dodge'&&sceneRef)sceneRef.dodgePressed=true;};
-    const up=e=>{e.preventDefault();if(key==='left'||key==='right')held[key]=false;if(key==='attack')held.attack=false;};
-    btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointerleave',up);btn.addEventListener('pointercancel',up);
+
+  // A textura branca é criada explicitamente para a plataforma física.
+  const game = new Phaser.Game({
+    type: Phaser.AUTO,
+    parent: "game",
+    width: WIDTH,
+    height: HEIGHT,
+    backgroundColor: "#101c1c",
+    physics: { default: "arcade", arcade: { gravity: { y: 950 }, debug: false } },
+    scale: { mode: Phaser.Scale.RESIZE, autoCenter: Phaser.Scale.CENTER_BOTH },
+    scene: [ForestScene]
+  });
+
+  game.events.once("ready", () => {});
+  const bootScene = game.scene.getScene("forest");
+  game.events.on("step", () => {
+    if (bootScene && !bootScene.textures.exists("__WHITE")) {
+      const texture = bootScene.textures.createCanvas("__WHITE", 2, 2);
+      texture.context.fillStyle = "#ffffff";
+      texture.context.fillRect(0, 0, 2, 2);
+      texture.refresh();
+    }
+  });
+
+  document.getElementById("start-button").addEventListener("click", () => {
+    document.getElementById("intro").classList.add("hidden");
+    document.getElementById("hud").classList.add("visible");
+  });
+
+  document.querySelectorAll(".mobile-controls button").forEach(button => {
+    const key = button.dataset.key;
+    const down = event => {
+      event.preventDefault();
+      if (key === "left" || key === "right") held[key] = true;
+      if (key === "attack") held.attack = true;
+      if (key === "jump" && sceneRef) sceneRef.jumpQueued = true;
+      if (key === "dodge" && sceneRef) sceneRef.dodgeQueued = true;
+    };
+    const up = event => {
+      event.preventDefault();
+      if (key === "left" || key === "right" || key === "attack") held[key] = false;
+    };
+    button.addEventListener("pointerdown", down);
+    button.addEventListener("pointerup", up);
+    button.addEventListener("pointerleave", up);
+    button.addEventListener("pointercancel", up);
   });
 })();
