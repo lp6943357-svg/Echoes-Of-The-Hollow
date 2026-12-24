@@ -119,6 +119,19 @@ func set_touch(action: String, pressed: bool) -> void:
             if pressed:
                 touch_jump = true
 
+func restore_at_checkpoint(spawn_position: Vector2) -> void:
+    global_position = spawn_position
+    velocity = Vector2.ZERO
+    health = MAX_HEALTH
+    invulnerability = 1.2
+    dodge_time = 0.0
+    attack_cooldown = 0.0
+    touch_left = false
+    touch_right = false
+    touch_jump = false
+    health_changed.emit(health, MAX_HEALTH)
+    queue_redraw()
+
 func take_damage(amount: int = 1) -> void:
     if invulnerability > 0.0 or health <= 0:
         return
