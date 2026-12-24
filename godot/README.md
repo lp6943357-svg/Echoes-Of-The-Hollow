@@ -12,7 +12,9 @@ Este é o início da versão nativa em **Godot 4**, com orientação horizontal 
 - Teclado: A/D ou setas para mover; Espaço/W para pular (soltar antes reduz a altura); J para atacar; Shift para esquivar.
 - Tela touch: botões na parte inferior da tela para mover, pular, atacar e esquivar. Segurar e soltar PULAR controla a altura do salto.
 - Botão de pausa no canto superior direito: continuar ou reiniciar a região.
+- A câmera lateral acompanha o protagonista com suavização e limites do mundo.
 - Ecos curativos opcionais aparecem pelo caminho; recolha-os para recuperar um ponto de vida.
+- O combate corpo a corpo tem uma sequência de três golpes: dois cortes rápidos e um finalizador mais forte e de maior alcance. Encadeie os ataques dentro da janela do combo.
 - Os Vigias detectam o protagonista, perseguem dentro de uma área limitada e anunciam o bote antes de avançar. O dano acontece durante o bote, dando uma janela para esquivar.
 - Após os dois Vigias, enfrente o Guardião da Floresta: chefe com oito pontos de vida, telegraph de ataque e uma segunda fase mais agressiva quando está ferido. O fragmento final só aparece após derrotá-lo.
 - O HUD mostra se o marco de memória foi ativado.
@@ -47,3 +49,8 @@ Os arquivos Phaser na raiz foram preservados como referência histórica enquant
 - Pulo de altura variável: solte o comando durante a subida para encurtar o salto, inclusive no touch.
 - Esquiva rápida com breve janela de invulnerabilidade e intervalo entre usos.
 - A referência é a sensação responsiva de controle de jogos de ação 2D; identidade, personagens e arte permanecem originais.
+
+
+## Verificação automatizada
+
+O workflow do GitHub Actions importa o projeto com Godot 4.5.1, executa a cena principal sem interface e roda testes de fumaça para movimento, câmera, esquiva, combo de três golpes, dano escalável e transição de fase do Guardião.
