@@ -16,6 +16,8 @@ var fragment_taken := false
 var saved_enemy_defeated := false
 var saved_guardian_defeated := false
 var saved_boss_defeated := false
+var saved_fragment_taken := false
+var saved_motes_collected := [false, false]
 var checkpoint_position := Vector2(120, 570)
 var checkpoint_activated := false
 var game_over := false
@@ -50,6 +52,7 @@ func _ready() -> void:
     _load_checkpoint()
     _load_memory_shards()
     _load_combat_progress()
+    _load_world_progress()
     _build_world()
     _build_hud()
     checkpoint_label.text = "MARCO  ATIVADO" if checkpoint_activated else "MARCO  NÃO ATIVADO"
@@ -491,6 +494,28 @@ func _save_combat_progress() -> void:
     save.set_value("combat", "forest_warden_defeated", saved_boss_defeated)
     save.save(SAVE_PATH)
 
+func _load_world_progress() -> void:
+    var save := ConfigFile.new()
+    if save.load(SAVE_PATH) != OK:
+        return
+    saved_fragment_taken = bool(save.get_value("progress", "forest_fragment_taken", false))
+    for index in range(saved_motes_collected.size()):
+        saved_motes_collected[index] = bool(save.get_value("progress", "healing_mote_" + str(index), false))
+    fragment_taken = saved_fragment_taken
+    for index in range(saved_motes_collected.size()):
+        motes_collected[index] = saved_motes_collected[index]
+
+func _save_world_progress() -> void:
+    var save := ConfigFile.new()
+    save.load(SAVE_PATH)
+    save.set_value("progress", "forest_fragment_taken", fragment_taken)
+    for index in range(saved_motes_collected.size()):
+        saved_motes_collected[index] = bool(motes_collected[index])
+        save.set_value("progress", "healing_mote_" + str(index), saved_motes_collected[index])
+    var result := save.save(SAVE_PATH)
+    if result != OK:
+        push_warning("Could not save forest world progress: " + error_string(result))
+
 func _load_memory_shards() -> void:
     var save := ConfigFile.new()
     if save.load(SAVE_PATH) != OK:
@@ -575,6 +600,7 @@ func _process(delta: float) -> void:
             continue
         if healing_motes[mote_index].has_point(player.global_position):
             motes_collected[mote_index] = true
+            _save_world_progress()
             var old_health := player.health
             player.heal(1)
             message_label.text = "ECO RESTAURADO — VIDA RECUPERADA" if player.health > old_health else "ECO RESTAURADO — VIDA COMPLETA"
@@ -583,6 +609,7 @@ func _process(delta: float) -> void:
         return
     if _all_enemies_defeated() and fragment_area.has_point(player.global_position):
         fragment_taken = true
+        _save_world_progress()
         fragment_counter.text = "ECO  1/1"
         objective_label.text = "ECO RECUPERADO — CAPÍTULO CONCLUÍDO"
         message_label.text = "O PRIMEIRO FRAGMENTO DESPERTOU"
