@@ -13,6 +13,7 @@ func _run_checks() -> void:
     root.add_child(player)
     assert(player.is_in_group("player"), "Player must register in the player group")
     assert(player.health == player.MAX_HEALTH, "Player must start with full health")
+    assert(absf(player.JUMP_VELOCITY) >= 670.0, "Jump height must clear the first raised platform")
     var follow_camera := player.get_node_or_null("Camera2D") as Camera2D
     assert(follow_camera != null, "Player must have a follow camera")
     assert(follow_camera.offset.y == -80.0, "Camera must frame the player above the lower third of the screen")
@@ -53,6 +54,7 @@ func _run_checks() -> void:
     assert(parallax != null, "Forest region must include a parallax background")
     assert(parallax.get_child_count() == 3, "Forest region must use three parallax depth layers")
     assert(main_scene.memory_shards.size() == 3, "Forest region must contain three hidden memory shards")
+    assert(main_scene.get_child_count() > 10, "Forest region must instantiate its traversal platforms and gameplay actors")
     assert(main_scene.thorn_zones.size() == 3, "Forest region must include three visible thorn hazards")
     assert(main_scene.memory_counter.text == "MEMÓRIA  " + str(main_scene.memory_shards_found.count(true)) + "/3", "Memory HUD must restore the saved collection count on startup")
     main_scene.player.global_position = main_scene.memory_shards[0].get_center()
