@@ -21,6 +21,9 @@ func _run_checks() -> void:
     player.attack_cooldown = 0.0
     player.request_attack()
     assert(player.combo_step == 2, "A timed follow-up must advance the melee combo")
+    player.attack_cooldown = 0.0
+    player.request_attack()
+    assert(player.combo_step == 3, "The third timed input must reach the combo finisher")
 
     var stalker := ENEMY_SCENE.instantiate() as EchoStalker
     root.add_child(stalker)
@@ -37,9 +40,12 @@ func _run_checks() -> void:
     assert(boss.activated, "Forest Warden must activate when requested")
     boss.receive_boss_hit(2)
     assert(boss.health == boss.MAX_HEALTH - 2, "Heavy combo finisher must deal two points of damage")
-    assert(boss.phase_two == false, "Boss should not enter phase two above its threshold")
+    assert(not boss.phase_two, "Boss should not enter phase two above its threshold")
+    await create_timer(0.14).timeout
     boss.receive_boss_hit(2)
     assert(boss.health == boss.PHASE_TWO_HEALTH, "Boss health should reach the phase transition threshold")
+    await process_frame
+    assert(boss.phase_two, "Boss must enter its aggressive second phase at half health")
 
     print("ECHOES SMOKE TEST: player movement state and Forest Warden encounter passed")
     quit(0)
