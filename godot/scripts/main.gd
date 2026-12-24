@@ -195,6 +195,11 @@ func _spawn_characters() -> void:
         objective_label.text = "O GUARDIÃO DESPERTOU — PREPARE-SE"
     elif saved_enemy_defeated or saved_guardian_defeated:
         objective_label.text = "UM VIGIA CAIU — RESTA OUTRO"
+    if fragment_taken:
+        game_over = true
+        objective_label.text = "ECO RECUPERADO — CAPÍTULO CONCLUÍDO"
+        message_label.text = "O PRIMEIRO FRAGMENTO DESPERTOU"
+        restart_button.visible = true
 
 func _build_hud() -> void:
     var layer := CanvasLayer.new()
@@ -275,7 +280,7 @@ func _build_hud() -> void:
     fragment_counter.offset_top = 24
     fragment_counter.offset_bottom = 58
     fragment_counter.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-    fragment_counter.text = "ECO  0/1"
+    fragment_counter.text = "ECO  1/1" if fragment_taken else "ECO  0/1"
     fragment_counter.add_theme_font_size_override("font_size", 20)
     root.add_child(fragment_counter)
 
