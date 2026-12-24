@@ -2,7 +2,7 @@ extends CharacterBody2D
 class_name HollowPlayer
 
 signal health_changed(current: int, maximum: int)
-signal attack_requested
+signal attack_requested(combo_step: int)
 signal defeated
 
 const SPEED := 280.0
@@ -147,7 +147,7 @@ func request_attack() -> void:
     attack_cooldown = cooldowns[combo_step - 1]
     combo_chain_time = 0.78
     attack_visual_time = 0.20 if combo_step == 3 else 0.17
-    attack_requested.emit()
+    attack_requested.emit(combo_step)
     queue_redraw()
 
 func request_dodge() -> void:
