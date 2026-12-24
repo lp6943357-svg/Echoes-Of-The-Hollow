@@ -69,6 +69,15 @@ func _run_checks() -> void:
     player.attack_cooldown = 0.0
     player.request_attack()
     assert(player.combo_step == 3, "The third timed input must reach the combo finisher")
+    player.combo_step = 1
+    player.combo_chain_time = 0.6
+    player.attack_cooldown = 0.08
+    player.attack_buffer_time = HollowPlayer.ATTACK_BUFFER_TIME
+    player._physics_process(0.016)
+    assert(player.combo_step == 1 and player.attack_buffer_time > 0.0, "Buffered attack input must wait while the current strike recovers")
+    player.attack_cooldown = 0.0
+    player._physics_process(0.016)
+    assert(player.combo_step == 2 and player.attack_buffer_time == 0.0, "Buffered attack input must chain as soon as recovery ends")
 
     var stalker := ENEMY_SCENE.instantiate() as EchoStalker
     root.add_child(stalker)

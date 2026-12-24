@@ -13,6 +13,7 @@ const DODGE_DURATION := 0.18
 const DODGE_COOLDOWN := 0.55
 const COYOTE_TIME := 0.11
 const JUMP_BUFFER_TIME := 0.12
+const ATTACK_BUFFER_TIME := 0.14
 const GROUND_ACCELERATION := 2400.0
 const AIR_ACCELERATION := 1500.0
 const GROUND_DECELERATION := 3000.0
@@ -27,6 +28,7 @@ var dodge_cooldown := 0.0
 var coyote_time := 0.0
 var jump_buffer_time := 0.0
 var attack_cooldown := 0.0
+var attack_buffer_time := 0.0
 var attack_visual_time := 0.0
 var combo_chain_time := 0.0
 var combo_step := 0
@@ -120,6 +122,7 @@ func _physics_process(delta: float) -> void:
         move_and_slide()
         return
     attack_cooldown = maxf(0.0, attack_cooldown - delta)
+    attack_buffer_time = maxf(0.0, attack_buffer_time - delta)
     attack_visual_time = maxf(0.0, attack_visual_time - delta)
     combo_chain_time = maxf(0.0, combo_chain_time - delta)
     if combo_chain_time <= 0.0 and attack_cooldown <= 0.0:
@@ -173,7 +176,10 @@ func _physics_process(delta: float) -> void:
         velocity.x = move_toward(velocity.x, target_speed, rate * delta)
 
     if Input.is_action_just_pressed("attack"):
+        attack_buffer_time = ATTACK_BUFFER_TIME
+    if attack_buffer_time > 0.0 and attack_cooldown <= 0.0:
         request_attack()
+        attack_buffer_time = 0.0
 
     move_and_slide()
     global_position.x = clampf(global_position.x, 20.0, WORLD_RIGHT - 20.0)
@@ -240,6 +246,7 @@ func restore_at_checkpoint(spawn_position: Vector2) -> void:
     coyote_time = 0.0
     jump_buffer_time = 0.0
     attack_cooldown = 0.0
+    attack_buffer_time = 0.0
     combo_chain_time = 0.0
     combo_step = 0
     touch_left = false
