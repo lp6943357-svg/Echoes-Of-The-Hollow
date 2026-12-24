@@ -49,7 +49,7 @@ Os arquivos Phaser na raiz foram preservados como referência histórica enquant
 ## Sensação de movimento
 
 - Aceleração e desaceleração próprias para chão e ar, com resposta rápida sem parecer rígida.
-- Buffer de pulo e tolerância curta após sair de uma plataforma (coyote time).
+- Pulo ajustado para alcançar a primeira plataforma e encadear os saltos da rota; buffer de pulo e tolerância curta após sair de uma plataforma (coyote time).
 - Pulo de altura variável: solte o comando durante a subida para encurtar o salto, inclusive no touch.
 - Esquiva rápida com breve janela de invulnerabilidade e intervalo entre usos.
 - A referência é a sensação responsiva de controle de jogos de ação 2D; identidade, personagens e arte permanecem originais.
