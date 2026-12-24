@@ -22,6 +22,8 @@ var objective_label: Label
 var enemy_health_label: Label
 var checkpoint_label: Label
 var restart_button: Button
+var pause_button: Button
+var pause_panel: PanelContainer
 var fragment_area := Rect2(2440, 520, 54, 70)
 
 func _ready() -> void:
@@ -79,6 +81,7 @@ func _spawn_characters() -> void:
 
 func _build_hud() -> void:
     var layer := CanvasLayer.new()
+    layer.process_mode = Node.PROCESS_MODE_ALWAYS
     add_child(layer)
     var root := Control.new()
     root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -140,6 +143,58 @@ func _build_hud() -> void:
     restart_button.visible = false
     restart_button.pressed.connect(func(): get_tree().reload_current_scene())
     root.add_child(restart_button)
+
+    pause_button = Button.new()
+    pause_button.text = "Ⅱ"
+    pause_button.anchor_left = 1.0
+    pause_button.anchor_right = 1.0
+    pause_button.offset_left = -76
+    pause_button.offset_right = -24
+    pause_button.offset_top = 76
+    pause_button.offset_bottom = 128
+    pause_button.add_theme_font_size_override("font_size", 24)
+    pause_button.pressed.connect(_toggle_pause)
+    root.add_child(pause_button)
+
+    pause_panel = PanelContainer.new()
+    pause_panel.anchor_left = 0.5
+    pause_panel.anchor_right = 0.5
+    pause_panel.anchor_top = 0.5
+    pause_panel.anchor_bottom = 0.5
+    pause_panel.offset_left = -170
+    pause_panel.offset_right = 170
+    pause_panel.offset_top = -125
+    pause_panel.offset_bottom = 125
+    pause_panel.visible = false
+    root.add_child(pause_panel)
+
+    var pause_column := VBoxContainer.new()
+    pause_column.add_theme_constant_override("separation", 14)
+    pause_panel.add_child(pause_column)
+    var pause_title := Label.new()
+    pause_title.text = "JOGO PAUSADO"
+    pause_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    pause_title.add_theme_font_size_override("font_size", 24)
+    pause_column.add_child(pause_title)
+    var resume_button := Button.new()
+    resume_button.text = "CONTINUAR"
+    resume_button.pressed.connect(_toggle_pause)
+    pause_column.add_child(resume_button)
+    var pause_restart := Button.new()
+    pause_restart.text = "RECOMEÇAR REGIÃO"
+    pause_restart.pressed.connect(func():
+        get_tree().paused = false
+        get_tree().reload_current_scene()
+    )
+    pause_column.add_child(pause_restart)
+
+func _toggle_pause() -> void:
+    if game_over:
+        return
+    var should_pause := not get_tree().paused
+    get_tree().paused = should_pause
+    pause_panel.visible = should_pause
+    pause_button.text = "▶" if should_pause else "Ⅱ"
 
 func _build_touch_controls() -> void:
     var layer := CanvasLayer.new()
