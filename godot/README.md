@@ -13,7 +13,8 @@ Este é o início da versão nativa em **Godot 4**, com orientação horizontal 
 - Tela touch: botões na parte inferior da tela para mover, pular, atacar e esquivar. Segurar e soltar PULAR controla a altura do salto.
 - Botão de pausa no canto superior direito: continuar ou reiniciar a região.
 - Ecos curativos opcionais aparecem pelo caminho; recolha-os para recuperar um ponto de vida.
-- Os Vigias agora detectam o protagonista, perseguem dentro de uma área limitada e anunciam o bote com um sinal visual antes de avançar. O dano acontece durante o bote, dando uma janela para esquivar.
+- Os Vigias detectam o protagonista, perseguem dentro de uma área limitada e anunciam o bote antes de avançar. O dano acontece durante o bote, dando uma janela para esquivar.
+- Após os dois Vigias, enfrente o Guardião da Floresta: chefe com oito pontos de vida, telegraph de ataque e uma segunda fase mais agressiva quando está ferido. O fragmento final só aparece após derrotá-lo.
 - O HUD mostra se o marco de memória foi ativado.
 
 ## Orientação e tela
@@ -22,7 +23,7 @@ Este é o início da versão nativa em **Godot 4**, com orientação horizontal 
 
 
 ## Estado atual
-Vertical slice inicial em construção: cenário de teste, protagonista, movimentação, pulo, esquiva, ataque, inimigo com três pontos de vida, HUD e controles touch. Arte e efeitos são provisórios. Ainda não é um APK de distribuição nem uma versão final testada em aparelhos.
+Vertical slice inicial em construção: cenário de teste, protagonista, movimentação, pulo, esquiva, ataque, dois Vigias, chefe de duas fases, HUD e controles touch. Arte e efeitos são provisórios. Ainda não é um APK de distribuição nem uma versão final testada em aparelhos.
 
 ## Exportação Android
 Configure o Android SDK e o Java/JDK nas Editor Settings do Godot. Para publicar na Google Play, será necessário gerar um AAB assinado com uma chave de release. Nunca envie keystores ou senhas ao GitHub.
