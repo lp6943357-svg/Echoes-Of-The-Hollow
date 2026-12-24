@@ -4,10 +4,14 @@ const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const WORLD_WIDTH := 2600.0
 const FLOOR_Y := 650.0
+const SAVE_PATH := "user://echoes_save.cfg"
+const CHECKPOINT_X := 1650.0
 
 var player: HollowPlayer
 var enemy: EchoStalker
 var fragment_taken := false
+var checkpoint_position := Vector2(120, 570)
+var checkpoint_activated := false
 var game_over := false
 var contact_cooldown := 0.0
 var fragment_counter: Label
@@ -15,10 +19,12 @@ var message_label: Label
 var health_label: Label
 var objective_label: Label
 var enemy_health_label: Label
+var checkpoint_label: Label
 var restart_button: Button
 var fragment_area := Rect2(2440, 520, 54, 70)
 
 func _ready() -> void:
+    _load_checkpoint()
     _build_world()
     _spawn_characters()
     _build_hud()
@@ -188,13 +194,37 @@ func _on_health_changed(current: int, maximum: int) -> void:
 
 func _on_player_defeated() -> void:
     game_over = true
-    message_label.text = "VOCÊ CAIU"
-    restart_button.visible = true
+    message_label.text = "VOCÊ CAIU — RETORNANDO AO MARCO"
+    await get_tree().create_timer(0.8).timeout
+    if not is_instance_valid(player) or fragment_taken:
+        return
+    player.restore_at_checkpoint(checkpoint_position)
+    contact_cooldown = 1.0
+    game_over = false
+    message_label.text = "A FLORESTA AINDA GUARDA SEUS ECOS"
+
+func _load_checkpoint() -> void:
+    var save := ConfigFile.new()
+    if save.load(SAVE_PATH) == OK:
+        checkpoint_position.x = clampf(float(save.get_value("progress", "checkpoint_x", 120.0)), 120.0, CHECKPOINT_X)
+        checkpoint_activated = checkpoint_position.x >= CHECKPOINT_X
+
+func _activate_checkpoint() -> void:
+    checkpoint_activated = true
+    checkpoint_position = Vector2(CHECKPOINT_X, 570)
+    var save := ConfigFile.new()
+    save.set_value("progress", "checkpoint_x", checkpoint_position.x)
+    var result := save.save(SAVE_PATH)
+    checkpoint_label.text = "MARCO  ATIVADO" if result == OK else "MARCO  ATIVO (SEM SALVAR)"
+    message_label.text = "MARCO DE MEMÓRIA DESBLOQUEADO"
+    queue_redraw()
 
 func _process(delta: float) -> void:
     contact_cooldown = maxf(0.0, contact_cooldown - delta)
     if game_over or not is_instance_valid(player):
         return
+    if not checkpoint_activated and player.global_position.x >= CHECKPOINT_X:
+        _activate_checkpoint()
     if player.global_position.y > 850:
         player.take_damage(player.health)
         return
@@ -226,6 +256,9 @@ func _draw() -> void:
     for i in range(58):
         var x := float(i) * 46.0
         draw_line(Vector2(x, FLOOR_Y), Vector2(x + 12, FLOOR_Y - 18 - float(i % 4) * 5), Color("526451"), 3.0)
+    draw_line(Vector2(CHECKPOINT_X, 650), Vector2(CHECKPOINT_X, 555), Color(0.42, 0.86, 0.72, 0.75), 4.0)
+    draw_circle(Vector2(CHECKPOINT_X, 548), 13.0, Color(0.48, 0.96, 0.78, 0.2))
+    draw_circle(Vector2(CHECKPOINT_X, 548), 6.0, Color("a7f3cf") if checkpoint_activated else Color("526b65"))
     for landmark_x in [850.0, 1680.0, 2350.0]:
         draw_circle(Vector2(landmark_x, 610), 5.0, Color(0.55, 0.82, 0.72, 0.25))
     if not fragment_taken and enemy != null and not enemy.alive:
