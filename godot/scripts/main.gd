@@ -476,6 +476,9 @@ func _activate_checkpoint() -> void:
     queue_redraw()
 
 func _process(delta: float) -> void:
+    if Input.is_action_just_pressed("pause_game"):
+        _toggle_pause()
+        return
     contact_cooldown = maxf(0.0, contact_cooldown - delta)
     combo_display_time = maxf(0.0, combo_display_time - delta)
     if combo_display_time <= 0.0 and is_instance_valid(combo_label):

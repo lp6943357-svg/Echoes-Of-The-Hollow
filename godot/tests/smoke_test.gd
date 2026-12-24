@@ -6,6 +6,13 @@ const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const MAIN_SCENE := preload("res://scenes/main.tscn")
 
 
+
+func _has_key(action: String, keycode: Key) -> bool:
+    for event in InputMap.action_get_events(action):
+        if event is InputEventKey and event.keycode == keycode:
+            return true
+    return false
+
 func _has_joypad_button(action: String, button_index: JoyButton) -> bool:
     for event in InputMap.action_get_events(action):
         if event is InputEventJoypadButton and event.button_index == button_index:
@@ -29,6 +36,10 @@ func _run_checks() -> void:
     assert(_has_joypad_button("jump", JOY_BUTTON_A), "Controller A must trigger jump")
     assert(_has_joypad_button("attack", JOY_BUTTON_X), "Controller X must trigger attack")
     assert(_has_joypad_button("dodge", JOY_BUTTON_B), "Controller B must trigger dodge")
+    assert(_has_joypad_button("pause_game", JOY_BUTTON_START), "Controller Start must toggle pause")
+    assert(_has_key("pause_game", KEY_ESCAPE), "Escape must toggle pause on desktop")
+    assert(_has_joypad_button("move_left", JOY_BUTTON_DPAD_LEFT), "Controller D-pad must move left")
+    assert(_has_joypad_button("move_right", JOY_BUTTON_DPAD_RIGHT), "Controller D-pad must move right")
     assert(_has_joypad_axis("move_left", JOY_AXIS_LEFT_X, -1.0), "Left stick must move left")
     assert(_has_joypad_axis("move_right", JOY_AXIS_LEFT_X, 1.0), "Left stick must move right")
     assert(absf(player.JUMP_VELOCITY) >= 670.0, "Jump height must clear the first raised platform")

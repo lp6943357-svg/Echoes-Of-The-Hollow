@@ -66,7 +66,8 @@ func _configure_inputs() -> void:
         "move_right": [KEY_D, KEY_RIGHT],
         "jump": [KEY_SPACE, KEY_W, KEY_UP],
         "attack": [KEY_J],
-        "dodge": [KEY_SHIFT]
+        "dodge": [KEY_SHIFT],
+        "pause_game": [KEY_ESCAPE]
     }
     for action in key_bindings:
         if not InputMap.has_action(action):
@@ -89,6 +90,14 @@ func _configure_inputs() -> void:
     _add_joypad_button("jump", JOY_BUTTON_A)
     _add_joypad_button("attack", JOY_BUTTON_X)
     _add_joypad_button("dodge", JOY_BUTTON_B)
+    _add_joypad_button("pause_game", JOY_BUTTON_START)
+
+    var dpad_left := InputEventJoypadButton.new()
+    dpad_left.button_index = JOY_BUTTON_DPAD_LEFT
+    _add_input_event_if_missing("move_left", dpad_left)
+    var dpad_right := InputEventJoypadButton.new()
+    dpad_right.button_index = JOY_BUTTON_DPAD_RIGHT
+    _add_input_event_if_missing("move_right", dpad_right)
 
 func _add_joypad_button(action: String, button_index: JoyButton) -> void:
     var event := InputEventJoypadButton.new()
