@@ -109,6 +109,17 @@ func _run_checks() -> void:
     assert(main_scene.thorn_zones.size() == 3, "Forest region must include three visible thorn hazards")
     assert(main_scene.pause_button.offset_top >= main_scene.memory_counter.offset_bottom + 8, "Pause button must not overlap the memory counter on the mobile HUD")
     assert(main_scene.memory_counter.text == "MEMÓRIA  " + str(main_scene.memory_shards_found.count(true)) + "/3", "Memory HUD must restore the saved collection count on startup")
+    main_scene.motes_collected[0] = true
+    main_scene.fragment_taken = true
+    main_scene._save_world_progress()
+    main_scene.motes_collected[0] = false
+    main_scene.fragment_taken = false
+    main_scene._load_world_progress()
+    assert(main_scene.motes_collected[0], "Collected healing motes must persist after reloading the region")
+    assert(main_scene.fragment_taken, "The recovered chapter fragment must persist after reloading the region")
+    main_scene.motes_collected[0] = false
+    main_scene.fragment_taken = false
+    main_scene._save_world_progress()
     main_scene.player.global_position = main_scene.memory_shards[0].get_center()
     main_scene._process(0.016)
     assert(main_scene.memory_shards_found[0], "Touching a memory shard must collect it")
