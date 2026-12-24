@@ -34,6 +34,8 @@ var combo_display_time := 0.0
 var restart_button: Button
 var pause_button: Button
 var pause_panel: PanelContainer
+var touch_controls_root: Node2D
+var touch_control_buttons: Dictionary = {}
 var fragment_area := Rect2(2440, 520, 54, 70)
 var healing_motes: Array[Rect2] = [Rect2(850, 555, 30, 42), Rect2(1900, 555, 30, 42)]
 var motes_collected := {0: false, 1: false}
@@ -353,42 +355,71 @@ func _toggle_pause() -> void:
 func _build_touch_controls() -> void:
     var layer := CanvasLayer.new()
     layer.layer = 2
+    layer.name = "TouchControls"
     add_child(layer)
-    var root := Control.new()
-    root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    layer.add_child(root)
+    touch_controls_root = Node2D.new()
+    touch_controls_root.name = "TouchControlsRoot"
+    layer.add_child(touch_controls_root)
 
-    _add_touch_button(root, "◀", 0.0, 24, "left", true)
-    _add_touch_button(root, "▶", 0.0, 138, "right", true)
-    _add_touch_button(root, "ATACAR", 1.0, -380, "attack", false)
-    _add_touch_button(root, "ESQUIVA", 1.0, -258, "dodge", false)
-    _add_touch_button(root, "PULAR", 1.0, -136, "jump", false)
+    _add_touch_button("◀", "move_left")
+    _add_touch_button("▶", "move_right")
+    _add_touch_button("ATACAR", "attack")
+    _add_touch_button("ESQUIVA", "dodge")
+    _add_touch_button("PULAR", "jump")
+    _layout_touch_controls()
 
-func _add_touch_button(root: Control, caption: String, horizontal_anchor: float, x_offset: float, action: String, hold: bool) -> void:
-    var button := Button.new()
-    button.text = caption
-    button.anchor_left = horizontal_anchor
-    button.anchor_right = horizontal_anchor
-    button.anchor_top = 1.0
-    button.anchor_bottom = 1.0
-    var button_width := 104.0 if caption.length() <= 2 else 120.0
-    button.offset_left = x_offset
-    button.offset_right = x_offset + button_width
-    button.offset_top = -140
-    button.offset_bottom = -32
-    button.add_theme_font_size_override("font_size", 18 if caption.length() <= 2 else 16)
-    button.modulate = Color(0.8, 0.92, 0.88, 0.82)
-    root.add_child(button)
-    if hold:
-        button.button_down.connect(func(): player.set_touch(action, true))
-        button.button_up.connect(func(): player.set_touch(action, false))
-    elif action == "jump":
-        button.button_down.connect(func(): player.set_touch("jump", true))
-        button.button_up.connect(func(): player.set_touch("jump", false))
-    elif action == "attack":
-        button.pressed.connect(player.request_attack)
-    elif action == "dodge":
-        button.pressed.connect(player.request_dodge)
+func _add_touch_button(caption: String, action: String) -> void:
+    var button := TouchScreenButton.new()
+    button.name = action
+    button.action = action
+    button.passby_press = true
+    var hit_area := CircleShape2D.new()
+    hit_area.radius = 49.0
+    button.shape = hit_area
+
+    var visual := Polygon2D.new()
+    var points := PackedVector2Array()
+    for point_index in range(32):
+        var angle := TAU * float(point_index) / 32.0
+        points.append(Vector2(cos(angle), sin(angle)) * 49.0)
+    visual.polygon = points
+    visual.color = Color(0.12, 0.22, 0.22, 0.72)
+    button.add_child(visual)
+
+    var outline := Line2D.new()
+    outline.width = 3.0
+    outline.default_color = Color(0.58, 0.88, 0.76, 0.9)
+    outline.points = points + PackedVector2Array([points[0]])
+    button.add_child(outline)
+
+    var label := Label.new()
+    label.text = caption
+    label.position = Vector2(-48, -15)
+    label.size = Vector2(96, 30)
+    label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    label.add_theme_font_size_override("font_size", 14 if caption.length() > 2 else 22)
+    label.add_theme_color_override("font_color", Color("e4fff1"))
+    button.add_child(label)
+    touch_controls_root.add_child(button)
+    touch_control_buttons[action] = button
+
+func _layout_touch_controls() -> void:
+    if not is_instance_valid(touch_controls_root):
+        return
+    var viewport_size := get_viewport_rect().size
+    var bottom := viewport_size.y - 88.0
+    var positions := {
+        "move_left": Vector2(72.0, bottom),
+        "move_right": Vector2(184.0, bottom),
+        "attack": Vector2(viewport_size.x - 280.0, bottom),
+        "dodge": Vector2(viewport_size.x - 168.0, bottom),
+        "jump": Vector2(viewport_size.x - 56.0, bottom)
+    }
+    for action in positions:
+        var button: TouchScreenButton = touch_control_buttons.get(action)
+        if is_instance_valid(button):
+            button.position = positions[action]
 
 func _resolve_lunge_contact(target: EchoStalker) -> bool:
     if contact_cooldown > 0.0 or not is_instance_valid(target):
@@ -417,6 +448,7 @@ func _resolve_lunge_contact(target: EchoStalker) -> bool:
 
 
 func _on_viewport_resized() -> void:
+    _layout_touch_controls()
     queue_redraw()
 
 func _on_player_attack(combo_step: int) -> void:

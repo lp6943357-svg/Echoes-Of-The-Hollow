@@ -109,6 +109,12 @@ func _run_checks() -> void:
     assert(main_scene.player.process_mode == Node.PROCESS_MODE_PAUSABLE, "Player simulation must stop while paused")
     assert(main_scene.enemy.process_mode == Node.PROCESS_MODE_PAUSABLE, "Enemy simulation must stop while paused")
     assert(main_scene.thorn_zones.size() == 3, "Forest region must include three visible thorn hazards")
+    assert(main_scene.touch_controls_root != null, "Android touch controls must have a dedicated root")
+    assert(main_scene.touch_control_buttons.size() == 5, "Android must expose five simultaneous touch actions")
+    for action in ["move_left", "move_right", "attack", "dodge", "jump"]:
+        var touch_button: TouchScreenButton = main_scene.touch_control_buttons[action]
+        assert(touch_button != null and touch_button.action == action, "Touch control must map to its matching input action: " + action)
+        assert(touch_button.shape is CircleShape2D, "Touch controls must use independent circular hit areas")
     assert(main_scene.pause_button.offset_top >= main_scene.memory_counter.offset_bottom + 8, "Pause button must not overlap the memory counter on the mobile HUD")
     assert(main_scene.memory_counter.text == "MEMÓRIA  " + str(main_scene.memory_shards_found.count(true)) + "/3", "Memory HUD must restore the saved collection count on startup")
     main_scene.motes_collected[0] = true
