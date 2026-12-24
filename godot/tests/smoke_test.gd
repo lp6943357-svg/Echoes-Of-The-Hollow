@@ -95,6 +95,8 @@ func _run_checks() -> void:
 
     var main_scene := MAIN_SCENE.instantiate()
     root.add_child(main_scene)
+    # Keep later interaction checks independent from a previously completed local save.
+    main_scene.game_over = false
     var parallax := main_scene.get_node_or_null("ParallaxBackground") as ParallaxBackground
     assert(parallax != null, "Forest region must include a parallax background")
     assert(parallax.get_child_count() == 3, "Forest region must use three parallax depth layers")
