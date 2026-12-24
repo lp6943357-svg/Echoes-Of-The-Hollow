@@ -105,5 +105,5 @@ func _run_checks() -> void:
     main_scene._load_memory_shards()
     assert(main_scene.memory_shards_found[0], "Activating a checkpoint must not erase collected memory shards")
 
-    print("ECHOES SMOKE TEST: player, combo, boss phases and forest parallax passed")
+    print("ECHOES SMOKE TEST: player, camera feedback, combo, boss phases and forest parallax passed")
     quit(0)

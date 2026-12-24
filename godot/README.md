@@ -18,7 +18,7 @@ Este é o início da versão nativa em **Godot 4**, com orientação horizontal 
 - Uma esquiva no instante do bote cria uma janela de contra-ataque: mantém o combo ativo, reduz o tempo até o próximo golpe e exibe “ESQUIVA PERFEITA”.
 - Três trechos de espinhos no chão causam dano e empurram o protagonista; salte sobre eles.
 - Ecos curativos opcionais aparecem pelo caminho; recolha-os para recuperar um ponto de vida.
-- Duas plataformas elevadas formam uma rota secreta opcional acima do caminho principal. Explore os desvios para encontrar os fragmentos de memória; cada um revela uma frase da história, atualiza o HUD e permanece coletado no salvamento local entre sessões.
+- Três plataformas elevadas formam uma rota secreta opcional acima do caminho principal. Explore os desvios para encontrar os fragmentos de memória; cada um revela uma frase da história, atualiza o HUD e permanece coletado no salvamento local entre sessões.
 - O combate corpo a corpo tem uma sequência de três golpes: dois cortes rápidos e um finalizador mais forte e de maior alcance. Encadeie os ataques dentro da janela do combo.
 - Os Vigias detectam o protagonista, perseguem dentro de uma área limitada e anunciam o bote antes de avançar. O dano acontece durante o bote, dando uma janela para esquivar.
 - Após os dois Vigias, enfrente o Guardião da Floresta: chefe com oito pontos de vida, telegraph de ataque e uma segunda fase mais agressiva quando está ferido. O fragmento final só aparece após derrotá-lo.
