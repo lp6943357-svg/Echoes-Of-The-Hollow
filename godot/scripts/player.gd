@@ -11,6 +11,7 @@ const GRAVITY := 1500.0
 const DODGE_SPEED := 650.0
 const DODGE_DURATION := 0.18
 const MAX_HEALTH := 3
+const WORLD_RIGHT := 2600
 
 var health := MAX_HEALTH
 var facing := 1
@@ -24,8 +25,22 @@ var touch_jump := false
 
 func _ready() -> void:
     _configure_inputs()
+    _configure_camera()
     add_to_group("player")
     health_changed.emit(health, MAX_HEALTH)
+
+func _configure_camera() -> void:
+    var camera := Camera2D.new()
+    camera.position_smoothing_enabled = true
+    camera.position_smoothing_speed = 5.0
+    camera.limit_left = 0
+    camera.limit_top = 0
+    camera.limit_right = WORLD_RIGHT
+    camera.limit_bottom = 720
+    camera.drag_horizontal_enabled = false
+    camera.drag_vertical_enabled = false
+    add_child(camera)
+    camera.make_current()
 
 func _configure_inputs() -> void:
     var bindings := {
@@ -78,6 +93,7 @@ func _physics_process(delta: float) -> void:
         request_attack()
 
     move_and_slide()
+    global_position.x = clampf(global_position.x, 20.0, WORLD_RIGHT - 20.0)
     queue_redraw()
 
 func request_attack() -> void:
@@ -116,7 +132,6 @@ func _draw() -> void:
     var blink := invulnerability > 0.0 and int(Time.get_ticks_msec() / 90) % 2 == 0
     if blink:
         return
-    # Silhueta provisória: manto, corpo e olhos luminosos.
     draw_colored_polygon(PackedVector2Array([
         Vector2(-23, -13), Vector2(-18, -48), Vector2(-8, -58),
         Vector2(12, -55), Vector2(22, -34), Vector2(27, 0),
