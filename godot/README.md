@@ -16,6 +16,7 @@ Este é o início da versão nativa em **Godot 4**, com orientação horizontal 
 - A Floresta dos Ecos usa três camadas de parallax (montanhas distantes, árvores próximas e névoa) para dar profundidade ao deslocamento.
 - Esquivar produz um rastro luminoso; golpes inimigos que acertam causam recuo físico no protagonista.
 - Ecos curativos opcionais aparecem pelo caminho; recolha-os para recuperar um ponto de vida.
+- Três fragmentos de memória ficam escondidos em plataformas da floresta. Eles são opcionais, atualizam o HUD e permanecem coletados no salvamento local entre sessões.
 - O combate corpo a corpo tem uma sequência de três golpes: dois cortes rápidos e um finalizador mais forte e de maior alcance. Encadeie os ataques dentro da janela do combo.
 - Os Vigias detectam o protagonista, perseguem dentro de uma área limitada e anunciam o bote antes de avançar. O dano acontece durante o bote, dando uma janela para esquivar.
 - Após os dois Vigias, enfrente o Guardião da Floresta: chefe com oito pontos de vida, telegraph de ataque e uma segunda fase mais agressiva quando está ferido. O fragmento final só aparece após derrotá-lo.
