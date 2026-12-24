@@ -5,6 +5,19 @@ const BOSS_SCENE := preload("res://scenes/forest_boss.tscn")
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const MAIN_SCENE := preload("res://scenes/main.tscn")
 
+
+func _has_joypad_button(action: String, button_index: JoyButton) -> bool:
+    for event in InputMap.action_get_events(action):
+        if event is InputEventJoypadButton and event.button_index == button_index:
+            return true
+    return false
+
+func _has_joypad_axis(action: String, axis: JoyAxis, value: float) -> bool:
+    for event in InputMap.action_get_events(action):
+        if event is InputEventJoypadMotion and event.axis == axis and is_equal_approx(event.axis_value, value):
+            return true
+    return false
+
 func _initialize() -> void:
     call_deferred("_run_checks")
 
@@ -13,6 +26,11 @@ func _run_checks() -> void:
     root.add_child(player)
     assert(player.is_in_group("player"), "Player must register in the player group")
     assert(player.health == player.MAX_HEALTH, "Player must start with full health")
+    assert(_has_joypad_button("jump", JOY_BUTTON_A), "Controller A must trigger jump")
+    assert(_has_joypad_button("attack", JOY_BUTTON_X), "Controller X must trigger attack")
+    assert(_has_joypad_button("dodge", JOY_BUTTON_B), "Controller B must trigger dodge")
+    assert(_has_joypad_axis("move_left", JOY_AXIS_LEFT_X, -1.0), "Left stick must move left")
+    assert(_has_joypad_axis("move_right", JOY_AXIS_LEFT_X, 1.0), "Left stick must move right")
     assert(absf(player.JUMP_VELOCITY) >= 670.0, "Jump height must clear the first raised platform")
     var follow_camera := player.get_node_or_null("Camera2D") as Camera2D
     assert(follow_camera != null, "Player must have a follow camera")

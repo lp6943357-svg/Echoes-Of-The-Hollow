@@ -61,20 +61,45 @@ func _configure_camera() -> void:
     follow_camera.make_current()
 
 func _configure_inputs() -> void:
-    var bindings := {
+    var key_bindings := {
         "move_left": [KEY_A, KEY_LEFT],
         "move_right": [KEY_D, KEY_RIGHT],
         "jump": [KEY_SPACE, KEY_W, KEY_UP],
         "attack": [KEY_J],
         "dodge": [KEY_SHIFT]
     }
-    for action in bindings:
+    for action in key_bindings:
         if not InputMap.has_action(action):
             InputMap.add_action(action)
-        for key in bindings[action]:
+        for key in key_bindings[action]:
             var event := InputEventKey.new()
             event.keycode = key
-            InputMap.action_add_event(action, event)
+            _add_input_event_if_missing(action, event)
+
+    var left_stick_left := InputEventJoypadMotion.new()
+    left_stick_left.axis = JOY_AXIS_LEFT_X
+    left_stick_left.axis_value = -1.0
+    _add_input_event_if_missing("move_left", left_stick_left)
+
+    var left_stick_right := InputEventJoypadMotion.new()
+    left_stick_right.axis = JOY_AXIS_LEFT_X
+    left_stick_right.axis_value = 1.0
+    _add_input_event_if_missing("move_right", left_stick_right)
+
+    _add_joypad_button("jump", JOY_BUTTON_A)
+    _add_joypad_button("attack", JOY_BUTTON_X)
+    _add_joypad_button("dodge", JOY_BUTTON_B)
+
+func _add_joypad_button(action: String, button_index: JoyButton) -> void:
+    var event := InputEventJoypadButton.new()
+    event.button_index = button_index
+    _add_input_event_if_missing(action, event)
+
+func _add_input_event_if_missing(action: String, event: InputEvent) -> void:
+    for existing in InputMap.action_get_events(action):
+        if existing.as_text() == event.as_text():
+            return
+    InputMap.action_add_event(action, event)
 
 func _physics_process(delta: float) -> void:
     _update_camera_shake(delta)

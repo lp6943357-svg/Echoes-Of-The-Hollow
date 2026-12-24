@@ -10,6 +10,7 @@ Este é o início da versão nativa em **Godot 4**, com orientação horizontal 
 
 ## Controles
 - Teclado: A/D ou setas para mover; Espaço/W para pular (soltar antes reduz a altura); J para atacar; Shift para esquivar.
+- Controle Bluetooth/USB: analógico esquerdo para mover; A para pular; X para atacar; B para esquivar. Os botões seguem o mapeamento padrão de controles Xbox.
 - Tela touch: botões ampliados na parte inferior da tela para mover, pular, atacar e esquivar. Segurar e soltar PULAR controla a altura do salto.
 - Botão de pausa no canto superior direito: continuar ou reiniciar a região.
 - A câmera lateral acompanha o protagonista com suavização e limites do mundo; o personagem fica enquadrado abaixo do centro para enxergar melhor o caminho.
