@@ -247,7 +247,8 @@ func _add_touch_button(root: Control, caption: String, horizontal_anchor: float,
         button.button_down.connect(func(): player.set_touch(action, true))
         button.button_up.connect(func(): player.set_touch(action, false))
     elif action == "jump":
-        button.pressed.connect(func(): player.set_touch("jump", true))
+        button.button_down.connect(func(): player.set_touch("jump", true))
+        button.button_up.connect(func(): player.set_touch("jump", false))
     elif action == "attack":
         button.pressed.connect(player.request_attack)
     elif action == "dodge":
