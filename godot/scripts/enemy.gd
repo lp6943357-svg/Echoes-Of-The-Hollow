@@ -16,6 +16,7 @@ var attack_windup := 0.0
 var attack_lunge := 0.0
 var knockback_velocity := 0.0
 var target: Node2D
+var death_fade := 0.0
 const STALKER_ART: Texture2D = preload("res://assets/art/characters/echo_stalker.svg")
 
 const PATROL_RANGE := 125.0
@@ -29,6 +30,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
     if not alive:
+        death_fade = minf(1.0, death_fade + delta * 1.8)
+        queue_redraw()
         return
 
     visual_time += delta
@@ -91,15 +94,51 @@ func receive_hit(amount: int = 1) -> void:
     attack_lunge = 0.0
     if health <= 0:
         alive = false
+        death_fade = 0.0
         died.emit()
     queue_redraw()
 
+func get_animation_state() -> String:
+    if not alive:
+        return "death"
+    if hit_flash > 0.0:
+        return "hurt"
+    if attack_lunge > 0.0:
+        return "lunge"
+    if attack_windup > 0.0:
+        return "windup"
+    if is_instance_valid(target) and absf(target.global_position.x - global_position.x) < AGGRO_RANGE:
+        return "chase"
+    return "patrol"
+
 func _draw() -> void:
     if not alive:
-        draw_circle(Vector2(0, -12), 17.0, Color(0.35, 0.55, 0.48, 0.28))
+        var fade := clampf(death_fade, 0.0, 1.0)
+        draw_circle(Vector2(0, -12), 17.0 + fade * 13.0, Color(0.35, 0.75, 0.62, 0.28 * (1.0 - fade)))
+        draw_circle(Vector2(0, -26), 4.0 + fade * 8.0, Color(0.62, 1.0, 0.82, 0.38 * (1.0 - fade)))
         return
-    var bob := sin(visual_time * 5.2) * 1.8 if attack_windup <= 0.0 and attack_lunge <= 0.0 else 0.0
-    var lean := -facing * 0.10 if attack_windup > 0.0 else (facing * 0.16 if attack_lunge > 0.0 else 0.0)
+    var state := get_animation_state()
+    var phase := visual_time * 8.5
+    var bob := sin(phase) * 2.8 if state == "patrol" or state == "chase" else 0.0
+    var body_scale := Vector2.ONE
+    var lean := 0.0
+    match state:
+        "patrol":
+            body_scale = Vector2(1.0 + sin(phase) * 0.035, 1.0 - sin(phase) * 0.035)
+        "chase":
+            body_scale = Vector2(0.96 + absf(sin(phase * 1.5)) * 0.09, 1.03)
+            lean = facing * 0.12
+        "windup":
+            var anticipation := 1.0 - attack_windup / 0.42
+            body_scale = Vector2(1.0 + anticipation * 0.14, 1.0 - anticipation * 0.10)
+            lean = -facing * (0.10 + anticipation * 0.10)
+        "lunge":
+            var launch := clampf(attack_lunge / 0.22, 0.0, 1.0)
+            body_scale = Vector2(1.18 - launch * 0.08, 0.82 + launch * 0.12)
+            lean = facing * 0.22
+        "hurt":
+            body_scale = Vector2(0.88, 1.08)
+            lean = -facing * 0.14
     draw_circle(Vector2(0, 2), 24.0, Color(0.01, 0.02, 0.025, 0.32))
     if attack_windup > 0.0:
         var charge := 1.0 - attack_windup / 0.42
@@ -110,7 +149,7 @@ func _draw() -> void:
     if attack_lunge > 0.0:
         var alpha := clampf(attack_lunge / 0.22, 0.0, 1.0)
         draw_line(Vector2(-facing * 12.0, -42.0), Vector2(-facing * 58.0, -42.0), Color(1.0, 0.58, 0.38, alpha * 0.55), 10.0)
-    draw_set_transform(Vector2(0, -bob), lean, Vector2(-facing, 1.0))
+    draw_set_transform(Vector2(0, -bob), lean, Vector2(-facing * body_scale.x, body_scale.y))
     var tint := Color(1.0, 0.82, 0.72, 1.0) if hit_flash > 0.0 else Color.WHITE
     draw_texture_rect(STALKER_ART, Rect2(-49.0, -92.0, 98.0, 92.0), false, tint)
     draw_set_transform(Vector2.ZERO, 0.0)

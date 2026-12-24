@@ -42,6 +42,9 @@ var camera_base_offset := Vector2(0, -80)
 var camera_shake_time := 0.0
 var camera_shake_strength := 0.0
 var visual_time := 0.0
+var landing_squash := 0.0
+var hurt_reaction_time := 0.0
+var was_on_floor := false
 const PLAYER_ART: Texture2D = preload("res://assets/art/characters/hollow_protagonist.svg")
 
 func _ready() -> void:
@@ -125,6 +128,8 @@ func _physics_process(delta: float) -> void:
     attack_cooldown = maxf(0.0, attack_cooldown - delta)
     attack_buffer_time = maxf(0.0, attack_buffer_time - delta)
     attack_visual_time = maxf(0.0, attack_visual_time - delta)
+    landing_squash = maxf(0.0, landing_squash - delta)
+    hurt_reaction_time = maxf(0.0, hurt_reaction_time - delta)
     combo_chain_time = maxf(0.0, combo_chain_time - delta)
     if combo_chain_time <= 0.0 and attack_cooldown <= 0.0:
         combo_step = 0
@@ -182,7 +187,10 @@ func _physics_process(delta: float) -> void:
         request_attack()
         attack_buffer_time = 0.0
 
+    was_on_floor = is_on_floor()
     move_and_slide()
+    if not was_on_floor and is_on_floor():
+        landing_squash = 0.16
     global_position.x = clampf(global_position.x, 20.0, WORLD_RIGHT - 20.0)
     queue_redraw()
 
@@ -253,6 +261,8 @@ func restore_at_checkpoint(spawn_position: Vector2) -> void:
         follow_camera.offset = camera_base_offset
     dodge_time = 0.0
     dodge_cooldown = 0.0
+    landing_squash = 0.0
+    hurt_reaction_time = 0.0
     coyote_time = 0.0
     jump_buffer_time = 0.0
     attack_cooldown = 0.0
@@ -281,6 +291,7 @@ func take_damage(amount: int = 1) -> void:
     var previous_health := health
     health = maxi(0, health - amount)
     invulnerability = 0.85
+    hurt_reaction_time = 0.22
     if health < previous_health:
         camera_shake_time = 0.24
         camera_shake_strength = 9.0
@@ -288,17 +299,84 @@ func take_damage(amount: int = 1) -> void:
     if health == 0:
         defeated.emit()
 
+func get_animation_state() -> String:
+    if health <= 0:
+        return "death"
+    if hurt_reaction_time > 0.0:
+        return "hurt"
+    if dodge_time > 0.0:
+        return "dodge"
+    if attack_visual_time > 0.0:
+        return "attack_" + str(combo_step)
+    if not is_on_floor():
+        return "jump" if velocity.y < 0.0 else "fall"
+    if landing_squash > 0.0:
+        return "land"
+    if absf(velocity.x) > 24.0:
+        return "run"
+    return "idle"
+
 func _draw() -> void:
     if invulnerability > 0.0 and int(Time.get_ticks_msec() / 90) % 2 == 0:
         return
+    var state := get_animation_state()
     var locomotion := clampf(absf(velocity.x) / SPEED, 0.0, 1.0)
-    var bob := sin(visual_time * (11.0 if locomotion > 0.15 else 2.6)) * (2.2 if locomotion > 0.15 else 0.9)
-    if not is_on_floor():
-        bob = -1.5
-    var lean := clampf(velocity.x / SPEED, -1.0, 1.0) * 0.055
+    var run_phase := visual_time * lerpf(8.0, 15.0, locomotion)
+    var bob := sin(visual_time * 2.4) * 1.3
+    var body_scale := Vector2.ONE
+    var body_angle := clampf(velocity.x / SPEED, -1.0, 1.0) * 0.07
+    var body_offset := Vector2.ZERO
+    var cape_wave := sin(visual_time * 5.4) * 5.0
+    match state:
+        "run":
+            bob = absf(sin(run_phase)) * 4.0
+            body_scale = Vector2(0.94 + absf(sin(run_phase)) * 0.08, 1.02 - absf(sin(run_phase)) * 0.08)
+            body_angle += sin(run_phase) * 0.045
+            cape_wave += -facing * 8.0
+        "jump":
+            body_scale = Vector2(0.91, 1.10)
+            body_angle -= facing * 0.035
+            body_offset.y = -2.0
+        "fall":
+            body_scale = Vector2(1.06, 0.94)
+            body_angle += facing * 0.09
+            body_offset.y = 1.0
+        "land":
+            var impact := landing_squash / 0.16
+            body_scale = Vector2(1.0 + impact * 0.13, 1.0 - impact * 0.19)
+            bob = impact * 2.0
+        "dodge":
+            body_scale = Vector2(1.22, 0.78)
+            body_angle = -facing * 0.20
+            body_offset.y = 9.0
+        "attack_1":
+            body_angle = facing * 0.12
+            body_scale = Vector2(1.06, 0.96)
+            body_offset = Vector2(-facing * 3.0, -2.0)
+        "attack_2":
+            body_angle = -facing * 0.16
+            body_scale = Vector2(0.94, 1.07)
+            body_offset = Vector2(facing * 4.0, -3.0)
+        "attack_3":
+            body_angle = facing * 0.22
+            body_scale = Vector2(1.13, 0.90)
+            body_offset = Vector2(facing * 7.0, -1.0)
+        "hurt":
+            body_angle = -facing * 0.18
+            body_scale = Vector2(0.90, 1.04)
+        "death":
+            body_angle = facing * 0.5
+            body_scale = Vector2(1.12, 0.72)
+    if hurt_reaction_time > 0.0:
+        body_offset.x -= facing * 4.0
     var sway := sin(visual_time * 4.8) * 2.5 - clampf(velocity.x / SPEED, -1.0, 1.0) * 8.0
     draw_circle(Vector2(0, 3), 23.0, Color(0.015, 0.025, 0.03, 0.38))
-    draw_set_transform(Vector2(0, -bob), -lean, Vector2(float(facing), 1.0))
+    # Separate trailing cloak ribbons add secondary motion without extra mobile bones.
+    var cape_color := Color(0.055, 0.105, 0.12, 0.88)
+    var cape_tip := Vector2(-facing * (43.0 + absf(cape_wave)), -72.0 + sin(visual_time * 7.0) * 5.0)
+    draw_line(Vector2(-facing * 18.0, -126.0), cape_tip, cape_color, 7.0, true)
+    draw_line(Vector2(-facing * 14.0, -103.0), cape_tip + Vector2(-facing * 10.0, 16.0), Color(0.12, 0.22, 0.22, 0.78), 4.0, true)
+    draw_set_transform(body_offset + Vector2(0, -bob), body_angle, Vector2(float(facing) * body_scale.x, body_scale.y))
     draw_texture_rect(PLAYER_ART, Rect2(-55.0 + sway * 0.18, -178.0, 110.0, 178.0), false)
     draw_set_transform(Vector2.ZERO, 0.0)
     if dodge_time > 0.0:

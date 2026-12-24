@@ -27,6 +27,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
     if not alive or not activated:
         return
+    visual_time += delta
     hit_flash = maxf(0.0, hit_flash - delta)
     attack_cooldown = maxf(0.0, attack_cooldown - delta)
     stagger_time = maxf(0.0, stagger_time - delta)
@@ -116,9 +117,25 @@ func _draw() -> void:
             draw_circle(Vector2(0, -145), 9.0, Color(1.0, 0.34, 0.22, pulse))
         else:
             draw_arc(Vector2(0, -4), 58.0, 0.0, TAU, 28, Color(1.0, 0.55, 0.28, pulse), 6.0, true)
+    var breathe := sin(visual_time * (2.2 if phase_two else 1.35))
+    var body_scale := Vector2(1.0 + breathe * 0.025, 1.0 - breathe * 0.025)
+    var body_angle := sin(visual_time * 0.8) * 0.018
+    var body_offset := Vector2(0.0, sin(visual_time * 1.7) * 2.2)
+    if attack_windup > 0.0:
+        var anticipation := 1.0 - attack_windup / (0.48 if phase_two else 0.72)
+        body_scale += Vector2(anticipation * 0.08, -anticipation * 0.07)
+        body_angle -= facing * anticipation * 0.045
+    elif attack_lunge > 0.0:
+        body_scale = Vector2(1.12, 0.90)
+        body_angle = facing * 0.08
+    if hit_flash > 0.0:
+        body_scale = Vector2(0.94, 1.06)
     var tint := Color(1.0, 0.82, 0.72, 1.0) if hit_flash > 0.0 else Color.WHITE
     if phase_two:
         tint = Color(1.12, 0.84, 0.76, 1.0)
-    draw_set_transform(Vector2.ZERO, 0.0, Vector2(-facing, 1.0))
+    # The Warden breathes slowly; the core pulses harder after its phase change.
+    var core_alpha := 0.28 + 0.18 * (0.5 + 0.5 * sin(visual_time * (5.0 if phase_two else 2.8)))
+    draw_circle(Vector2(0, -112) + body_offset, 28.0, Color(0.48, 0.96, 0.76, core_alpha))
+    draw_set_transform(body_offset, body_angle, Vector2(-facing * body_scale.x, body_scale.y))
     draw_texture_rect(WARDEN_ART, Rect2(-104.0, -210.0, 208.0, 210.0), false, tint)
     draw_set_transform(Vector2.ZERO, 0.0)
