@@ -43,3 +43,8 @@ h1 em{font-weight:400;color:#b8c7bb}
 .result p{font-size:12px;line-height:1.8;color:#aab9ae;white-space:pre-line}
 .result span{font-size:9px;letter-spacing:.18em;color:var(--gold);margin-top:18px}
 @media(max-width:700px){.result{padding:18px}.result p{font-size:11px}}
+
+.result #result-restart{margin-top:14px;padding:12px 18px;border:1px solid #b49a70;background:#b49a70;color:#101513;font:700 9px Manrope,sans-serif;letter-spacing:.16em;cursor:pointer}
+.result #result-restart:hover{background:#d4bd94}
+.hud .objective{max-width:min(65%,560px);line-height:1.5}
+@media(max-width:700px){.hud .objective{max-width:58%;font-size:6.5px}.memory{font-size:7px}.health span{width:10px;height:10px}}
