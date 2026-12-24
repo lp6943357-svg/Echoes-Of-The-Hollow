@@ -119,7 +119,7 @@ func _run_checks() -> void:
     main_scene.player.invulnerability = 0.25
     main_scene.enemy.attack_lunge = 0.18
     main_scene.contact_cooldown = 0.0
-    var health_before_dodge := main_scene.player.health
+    var health_before_dodge: int = main_scene.player.health
     assert(main_scene._resolve_lunge_contact(main_scene.enemy), "A close enemy lunge during dodge must be recognized")
     assert(main_scene.player.health == health_before_dodge, "A perfectly timed dodge must avoid damage")
     assert(main_scene.player.combo_chain_time >= 0.58, "A perfect dodge must extend the counterattack combo window")
@@ -129,7 +129,8 @@ func _run_checks() -> void:
     main_scene.player.dodge_time = 0.0
     main_scene.enemy.attack_lunge = 0.18
     main_scene.player.global_position = main_scene.enemy.global_position + Vector2(-35, 0)
-    var health_before_hit := main_scene.player.health
+    main_scene.player.invulnerability = 0.0
+    var health_before_hit: int = main_scene.player.health
     assert(main_scene._resolve_lunge_contact(main_scene.enemy), "A close lunge outside dodge must connect")
     assert(main_scene.player.health == health_before_hit - 1, "A missed dodge must still take damage")
     main_scene._activate_checkpoint()

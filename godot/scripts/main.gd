@@ -33,9 +33,9 @@ var restart_button: Button
 var pause_button: Button
 var pause_panel: PanelContainer
 var fragment_area := Rect2(2440, 520, 54, 70)
-var healing_motes := [Rect2(850, 555, 30, 42), Rect2(1900, 555, 30, 42)]
+var healing_motes: Array[Rect2] = [Rect2(850, 555, 30, 42), Rect2(1900, 555, 30, 42)]
 var motes_collected := {0: false, 1: false}
-var memory_shards := [Rect2(356, 494, 28, 28), Rect2(1036, 274, 28, 28), Rect2(1446, 364, 28, 28)]
+var memory_shards: Array[Rect2] = [Rect2(356, 494, 28, 28), Rect2(1036, 274, 28, 28), Rect2(1446, 364, 28, 28)]
 var memory_shards_found := [false, false, false]
 var memory_lore := [
     "A FLORESTA LEMBRA DO PRIMEIRO GUARDIÃO.",
@@ -43,7 +43,7 @@ var memory_lore := [
     "QUANDO O ÚLTIMO SINO SILENCIAR, O CAMINHO SE ABRIRÁ."
 ]
 var memory_counter: Label
-var thorn_zones := [Rect2(590, 610, 90, 42), Rect2(1190, 610, 90, 42), Rect2(1710, 610, 90, 42)]
+var thorn_zones: Array[Rect2] = [Rect2(590, 610, 90, 42), Rect2(1190, 610, 90, 42), Rect2(1710, 610, 90, 42)]
 
 func _ready() -> void:
     process_mode = Node.PROCESS_MODE_ALWAYS
@@ -90,8 +90,9 @@ func _build_world() -> void:
 
 func _build_parallax() -> void:
     var background := ParallaxBackground.new()
+    background.name = "ParallaxBackground"
     background.scroll_ignore_camera_zoom = true
-    background.z_index = -10
+    background.layer = -10
     add_child(background)
 
     var distant_layer := ParallaxLayer.new()

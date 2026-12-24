@@ -48,6 +48,7 @@ func _ready() -> void:
 
 func _configure_camera() -> void:
     follow_camera = Camera2D.new()
+    follow_camera.name = "Camera2D"
     follow_camera.position_smoothing_enabled = true
     follow_camera.position_smoothing_speed = 5.0
     follow_camera.offset = camera_base_offset
@@ -139,7 +140,7 @@ func _physics_process(delta: float) -> void:
     axis = clampf(axis, -1.0, 1.0)
 
     if axis != 0.0:
-        facing = signi(axis)
+        facing = 1 if axis > 0.0 else -1
 
     if Input.is_action_just_pressed("jump") or touch_jump:
         jump_buffer_time = JUMP_BUFFER_TIME
