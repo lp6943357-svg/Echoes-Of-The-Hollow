@@ -43,6 +43,7 @@ var memory_counter: Label
 var thorn_zones := [Rect2(590, 610, 90, 42), Rect2(1190, 610, 90, 42), Rect2(1710, 610, 90, 42)]
 
 func _ready() -> void:
+    process_mode = Node.PROCESS_MODE_ALWAYS
     _load_checkpoint()
     _load_memory_shards()
     _build_world()
@@ -143,6 +144,7 @@ func _build_parallax() -> void:
 
 func _spawn_characters() -> void:
     player = PLAYER_SCENE.instantiate() as HollowPlayer
+    player.process_mode = Node.PROCESS_MODE_PAUSABLE
     player.position = checkpoint_position
     player.attack_requested.connect(_on_player_attack)
     player.health_changed.connect(_on_health_changed)
@@ -150,17 +152,20 @@ func _spawn_characters() -> void:
     add_child(player)
 
     enemy = ENEMY_SCENE.instantiate() as EchoStalker
+    enemy.process_mode = Node.PROCESS_MODE_PAUSABLE
     enemy.position = Vector2(1280, 590)
     enemy.died.connect(_on_enemy_died)
     add_child(enemy)
 
     enemy_guardian = ENEMY_SCENE.instantiate() as EchoStalker
+    enemy_guardian.process_mode = Node.PROCESS_MODE_PAUSABLE
     enemy_guardian.position = Vector2(2040, 590)
     enemy_guardian.speed = 72.0
     enemy_guardian.died.connect(_on_enemy_died)
     add_child(enemy_guardian)
 
     forest_boss = BOSS_SCENE.instantiate() as ForestWarden
+    forest_boss.process_mode = Node.PROCESS_MODE_PAUSABLE
     forest_boss.position = Vector2(2310, 590)
     forest_boss.died.connect(_on_boss_died)
     add_child(forest_boss)
@@ -478,6 +483,8 @@ func _activate_checkpoint() -> void:
 func _process(delta: float) -> void:
     if Input.is_action_just_pressed("pause_game"):
         _toggle_pause()
+        return
+    if get_tree().paused:
         return
     contact_cooldown = maxf(0.0, contact_cooldown - delta)
     combo_display_time = maxf(0.0, combo_display_time - delta)
