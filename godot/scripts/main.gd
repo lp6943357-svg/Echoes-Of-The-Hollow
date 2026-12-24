@@ -12,6 +12,7 @@ var fragment_counter: Label
 var message_label: Label
 var health_label: Label
 var objective_label: Label
+var restart_button: Button
 var fragment_area := Rect2(1030, 470, 54, 70)
 
 func _ready() -> void:
@@ -89,6 +90,14 @@ func _build_hud() -> void:
     layer.add_child(fragment_text)
     fragment_counter = fragment_text
 
+    restart_button = Button.new()
+    restart_button.text = "JOGAR NOVAMENTE"
+    restart_button.position = Vector2(520, 390)
+    restart_button.size = Vector2(240, 64)
+    restart_button.visible = false
+    restart_button.pressed.connect(func(): get_tree().reload_current_scene())
+    layer.add_child(restart_button)
+
 func _build_touch_controls() -> void:
     var layer := CanvasLayer.new()
     layer.layer = 2
@@ -113,14 +122,9 @@ func _add_touch_button(layer: CanvasLayer, caption: String, at: Vector2, action:
     elif action == "jump":
         button.pressed.connect(func(): player.set_touch("jump", true))
     elif action == "attack":
-        button.pressed.connect(_on_player_attack)
+        button.pressed.connect(player.request_attack)
     elif action == "dodge":
-        button.pressed.connect(func():
-            if player.dodge_time <= 0.0:
-                player.dodge_time = 0.18
-                player.invulnerability = 0.3
-                player.velocity.x = player.facing * 650.0
-        )
+        button.pressed.connect(player.request_dodge)
 
 func _on_player_attack() -> void:
     if game_over or not is_instance_valid(enemy) or not enemy.alive:
@@ -138,11 +142,15 @@ func _on_health_changed(current: int, maximum: int) -> void:
 
 func _on_player_defeated() -> void:
     game_over = true
-    message_label.text = "VOCÊ CAIU  ·  REINICIE A CENA PARA TENTAR NOVAMENTE"
+    message_label.text = "VOCÊ CAIU"
+    restart_button.visible = true
 
 func _process(delta: float) -> void:
     contact_cooldown = maxf(0.0, contact_cooldown - delta)
     if game_over or not is_instance_valid(player):
+        return
+    if player.global_position.y > 850:
+        player.take_damage(player.health)
         return
     if enemy != null and enemy.alive and contact_cooldown <= 0.0 and player.global_position.distance_to(enemy.global_position) < 48.0:
         player.take_damage()
@@ -154,6 +162,8 @@ func _process(delta: float) -> void:
         fragment_counter.text = "ECO  1/1"
         objective_label.text = "ECO RECUPERADO — CAPÍTULO CONCLUÍDO"
         message_label.text = "O PRIMEIRO FRAGMENTO DESPERTOU"
+        game_over = true
+        restart_button.visible = true
 
 func _draw() -> void:
     draw_rect(Rect2(0, 0, 1280, 720), Color("0b1519"))
