@@ -20,3 +20,11 @@ Configure o Android SDK e o Java/JDK nas Editor Settings do Godot. Para publicar
 
 ## Protótipo anterior
 Os arquivos Phaser na raiz foram preservados como referência histórica enquanto a versão Godot é desenvolvida.
+
+
+## Checkpoint e salvamento
+
+- Um marco de memória é ativado ao alcançar a região central da Floresta dos Ecos.
+- O marco é salvo localmente em `user://echoes_save.cfg` pelo sistema `ConfigFile` da Godot.
+- Ao perder toda a vida, o protagonista retorna ao último marco com a vida restaurada.
+- O salvamento é local ao dispositivo; ainda não há sincronização em nuvem.
