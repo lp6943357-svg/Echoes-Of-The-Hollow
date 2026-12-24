@@ -59,6 +59,10 @@ func _configure_inputs() -> void:
             InputMap.action_add_event(action, event)
 
 func _physics_process(delta: float) -> void:
+    if health <= 0:
+        velocity = Vector2.ZERO
+        move_and_slide()
+        return
     attack_cooldown = maxf(0.0, attack_cooldown - delta)
     attack_visual_time = maxf(0.0, attack_visual_time - delta)
     invulnerability = maxf(0.0, invulnerability - delta)
