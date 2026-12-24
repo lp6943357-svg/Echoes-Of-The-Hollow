@@ -71,6 +71,7 @@ func _run_checks() -> void:
     assert(main_scene.memory_shards[2].has_point(Vector2(1460, 378)), "Third memory shard must reward reaching the second hidden perch")
     assert(main_scene.get_child_count() > 10, "Forest region must instantiate its traversal platforms and gameplay actors")
     assert(main_scene.thorn_zones.size() == 3, "Forest region must include three visible thorn hazards")
+    assert(main_scene.pause_button.offset_top >= main_scene.memory_counter.offset_bottom + 8, "Pause button must not overlap the memory counter on the mobile HUD")
     assert(main_scene.memory_counter.text == "MEMÓRIA  " + str(main_scene.memory_shards_found.count(true)) + "/3", "Memory HUD must restore the saved collection count on startup")
     main_scene.player.global_position = main_scene.memory_shards[0].get_center()
     main_scene._process(0.016)

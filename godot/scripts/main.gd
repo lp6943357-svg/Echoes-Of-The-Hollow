@@ -268,8 +268,8 @@ func _build_hud() -> void:
     pause_button.anchor_right = 1.0
     pause_button.offset_left = -76
     pause_button.offset_right = -24
-    pause_button.offset_top = 76
-    pause_button.offset_bottom = 128
+    pause_button.offset_top = 98
+    pause_button.offset_bottom = 150
     pause_button.add_theme_font_size_override("font_size", 24)
     pause_button.pressed.connect(_toggle_pause)
     root.add_child(pause_button)
