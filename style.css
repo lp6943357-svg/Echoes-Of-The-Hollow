@@ -37,3 +37,9 @@ h1 em{font-weight:400;color:#b8c7bb}
 .mobile-controls button:active{background:#9c8968;color:#101513}
 @media(max-width:700px){body{padding:0;place-items:start center}.game-shell{border-left:0;border-right:0}.topbar{padding:12px 14px}.brand{font-size:11px}.chapter{font-size:7px}.stage{aspect-ratio:4/5;min-height:0}.intro{top:13%;left:7%}.intro-copy{font-size:11px;margin:14px 0 18px}.hud{left:14px;right:14px;top:14px;gap:12px}.objective{font-size:7px}.mobile-controls{display:flex}.bottom-bar{font-size:7px;gap:10px 17px;padding:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+.result{position:absolute;z-index:5;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:#050b0ddd;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
+.result.visible{opacity:1;visibility:visible}
+.result h2{font:500 clamp(26px,5vw,48px) Cinzel,serif;color:#d4e4d7;margin:8px 0 12px}
+.result p{font-size:12px;line-height:1.8;color:#aab9ae;white-space:pre-line}
+.result span{font-size:9px;letter-spacing:.18em;color:var(--gold);margin-top:18px}
+@media(max-width:700px){.result{padding:18px}.result p{font-size:11px}}
