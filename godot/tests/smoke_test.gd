@@ -52,6 +52,11 @@ func _run_checks() -> void:
     var parallax := main_scene.get_node_or_null("ParallaxBackground") as ParallaxBackground
     assert(parallax != null, "Forest region must include a parallax background")
     assert(parallax.get_child_count() == 3, "Forest region must use three parallax depth layers")
+    assert(main_scene.memory_shards.size() == 3, "Forest region must contain three hidden memory shards")
+    main_scene.player.global_position = main_scene.memory_shards[0].get_center()
+    main_scene._process(0.016)
+    assert(main_scene.memory_shards_found[0], "Touching a memory shard must collect it")
+    assert(main_scene.memory_counter.text == "MEMÓRIA  1/3", "Memory HUD must update after collection")
 
     print("ECHOES SMOKE TEST: player, combo, boss phases and forest parallax passed")
     quit(0)
