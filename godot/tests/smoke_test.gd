@@ -23,6 +23,7 @@ func _run_checks() -> void:
     player.restore_at_checkpoint(Vector2.ZERO)
     assert(player.camera_shake_time == 0.0, "Respawning must clear camera shake")
     assert(follow_camera.offset == player.camera_base_offset, "Respawning must restore the camera framing")
+    player.invulnerability = 0.0
     player.take_damage(player.health)
     player._physics_process(0.05)
     assert(player.camera_shake_time > 0.0, "A lethal hit must still animate its impact shake")
