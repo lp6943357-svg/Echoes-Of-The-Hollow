@@ -373,6 +373,7 @@ func _process(delta: float) -> void:
             var old_health := player.health
             player.heal(1)
             message_label.text = "ECO RESTAURADO — VIDA RECUPERADA" if player.health > old_health else "ECO RESTAURADO — VIDA COMPLETA"
+            queue_redraw()
     if fragment_taken:
         return
     if _all_enemies_defeated() and fragment_area.has_point(player.global_position):
@@ -382,6 +383,7 @@ func _process(delta: float) -> void:
         message_label.text = "O PRIMEIRO FRAGMENTO DESPERTOU"
         game_over = true
         restart_button.visible = true
+        queue_redraw()
 
 func _draw() -> void:
     draw_rect(Rect2(0, 0, WORLD_WIDTH, 720), Color("0b1519"))
