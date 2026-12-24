@@ -2,7 +2,7 @@
   const WIDTH = 960;
   const HEIGHT = 540;
   const WORLD_WIDTH = 2200;
-  const held = { left: false, right: false, attack: false };
+  const held = { left: false, right: false, attack: false, jump: false };
   let sceneRef = null;
 
   class ForestScene extends Phaser.Scene {
@@ -12,6 +12,12 @@
       this.memories = 0;
       this.invulnerable = 0;
       this.dodgeTimer = 0;
+      this.dodgeCooldown = 0;
+      this.dodgeDirection = 1;
+      this.jumpBuffer = 0;
+      this.coyoteTimer = 0;
+      this.lastGrounded = false;
+      this.areaIndex = 0;
       this.lastAttack = -1000;
       this.gameState = "ready";
     }
@@ -24,11 +30,12 @@
       this.lastAttack = -1000;
       this.gameState = "ready";
       this.reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-      held.left = held.right = held.attack = false;
+      held.left = held.right = held.attack = held.jump = false;
       sceneRef = this;
       this.physics.world.setBounds(0, 0, WORLD_WIDTH, HEIGHT);
       this.cameras.main.setBounds(0, 0, WORLD_WIDTH, HEIGHT);
       this.createForest();
+      this.createRoomPassages();
 
       this.ground = this.add.rectangle(WORLD_WIDTH / 2, 520, WORLD_WIDTH, 70, 0x172321);
       this.physics.add.existing(this.ground, true);
@@ -176,28 +183,53 @@
       const body = this.player.body;
       const left = this.cursors.left.isDown || this.keys.A.isDown || held.left;
       const right = this.cursors.right.isDown || this.keys.D.isDown || held.right;
-      const speed = this.dodgeTimer > 0 ? 420 : 190;
+      const grounded = body.blocked.down || body.touching.down;
+      const axis = (right ? 1 : 0) - (left ? 1 : 0);
+      const maxSpeed = 205;
+      const targetSpeed = axis * maxSpeed;
+      const acceleration = grounded ? 1750 : 980;
+      const deceleration = grounded ? 2150 : 620;
 
-      if (left !== right) {
-        body.setVelocityX(left ? -speed : speed);
-        this.player.setScale(left ? -1 : 1, 1);
+      if (grounded) this.coyoteTimer = 115;
+      else this.coyoteTimer = Math.max(0, this.coyoteTimer - delta);
+      this.dodgeCooldown = Math.max(0, this.dodgeCooldown - delta);
+
+      if (this.dodgeTimer > 0) {
+        body.setVelocityX(this.dodgeDirection * 485);
+      } else if (axis !== 0) {
+        body.setVelocityX(Phaser.Math.MoveTowards(body.velocity.x, targetSpeed, acceleration * delta / 1000));
+        this.player.setScale(axis < 0 ? -1 : 1, 1);
       } else {
-        body.setVelocityX(Phaser.Math.Linear(body.velocity.x, 0, 0.22));
+        body.setVelocityX(Phaser.Math.MoveTowards(body.velocity.x, 0, deceleration * delta / 1000));
       }
 
       const jumpPressed = Phaser.Input.Keyboard.JustDown(this.cursors.up) ||
         Phaser.Input.Keyboard.JustDown(this.keys.W) ||
         Phaser.Input.Keyboard.JustDown(this.keys.SPACE) || this.jumpQueued;
-      if (jumpPressed && body.blocked.down) body.setVelocityY(-430);
+      if (jumpPressed) this.jumpBuffer = 130;
+      else this.jumpBuffer = Math.max(0, this.jumpBuffer - delta);
+      if (this.jumpBuffer > 0 && this.coyoteTimer > 0) {
+        body.setVelocityY(-455);
+        this.jumpBuffer = 0;
+        this.coyoteTimer = 0;
+        this.player.setScale(this.player.scaleX, 0.92);
+      }
+      const jumpHeld = this.cursors.up.isDown || this.keys.W.isDown || this.keys.SPACE.isDown || held.jump;
+      if (!jumpHeld && body.velocity.y < -185) body.setVelocityY(-185);
       this.jumpQueued = false;
 
-      if ((Phaser.Input.Keyboard.JustDown(this.keys.SHIFT) || this.dodgeQueued) && this.dodgeTimer <= 0) {
-        this.dodgeTimer = 240;
-        this.invulnerable = Math.max(this.invulnerable, 420);
+      if ((Phaser.Input.Keyboard.JustDown(this.keys.SHIFT) || this.dodgeQueued) && this.dodgeCooldown <= 0) {
+        this.dodgeDirection = axis !== 0 ? axis : (this.player.scaleX < 0 ? -1 : 1);
+        this.dodgeTimer = 165;
+        this.dodgeCooldown = 520;
+        this.invulnerable = Math.max(this.invulnerable, 270);
+        body.setVelocityY(Math.min(body.velocity.y, 0));
         this.dodgeQueued = false;
+        this.spawnDodgeTrail();
       }
       this.dodgeTimer = Math.max(0, this.dodgeTimer - delta);
       this.invulnerable = Math.max(0, this.invulnerable - delta);
+      this.updateRoomPassage();
       this.player.setAlpha(this.invulnerable > 0 && Math.floor(time / 70) % 2 ? 0.42 : 1);
       this.animateHero(time, Math.abs(body.velocity.x) > 24, body.velocity.y);
 
@@ -226,14 +258,17 @@
     animateHero(time, moving, verticalVelocity) {
       if (this.reducedMotion) return;
       const p = this.player.parts;
-      const phase = time / (moving ? 72 : 520);
+      const phase = time / (moving ? 62 : 520);
       const stride = moving ? Math.sin(phase) : 0;
       const airborne = Math.abs(verticalVelocity) > 35;
-      p.legL.rotation = airborne ? -0.35 : stride * 0.48;
-      p.legR.rotation = airborne ? 0.35 : -stride * 0.48;
-      p.arm.rotation = moving ? -0.22 + stride * 0.12 : -0.12;
-      p.cloak.rotation = moving ? Math.sin(phase) * 0.045 : Math.sin(time / 650) * 0.025;
-      p.body.scaleY = 1 + Math.sin(time / 430) * 0.018;
+      const dodging = this.dodgeTimer > 0;
+      p.legL.rotation = dodging ? -0.72 : airborne ? -0.35 : stride * 0.58;
+      p.legR.rotation = dodging ? 0.62 : airborne ? 0.35 : -stride * 0.58;
+      p.arm.rotation = dodging ? -0.62 : moving ? -0.22 + stride * 0.15 : -0.12;
+      p.cloak.rotation = dodging ? -0.18 : moving ? Math.sin(phase) * 0.065 : Math.sin(time / 650) * 0.025;
+      p.body.rotation = dodging ? -0.12 : Phaser.Math.Clamp(this.player.body.velocity.x / 1100, -0.12, 0.12);
+      p.body.scaleY = airborne ? 0.96 : 1 + Math.sin(time / (moving ? 190 : 430)) * 0.025;
+      p.body.scaleX = dodging ? 1.12 : 1;
       p.hood.y = -25 + Math.sin(time / 430) * 1.1;
       p.eyeL.alpha = 0.82 + Math.sin(time / 380) * 0.18;
       p.eyeR.alpha = p.eyeL.alpha;
@@ -242,6 +277,58 @@
       if (this.enemy?.active) {
         const breath = 1 + Math.sin(time / 290) * 0.025;
         this.enemy.setScale(this.enemy.scaleX < 0 ? -breath : breath, breath);
+      }
+    }
+
+    createRoomPassages() {
+      this.roomPassages = [
+        { x: 900, name: "CLAREIRA DAS RAÍZES", subtitle: "A floresta se abre", entered: false },
+        { x: 1660, name: "ALTAR ESQUECIDO", subtitle: "Ecos antigos despertam", entered: false }
+      ];
+      this.roomPassages.forEach((passage, index) => {
+        const arch = this.add.graphics().setDepth(2);
+        arch.lineStyle(9, index === 0 ? 0x536e5b : 0x7c7258, 0.72);
+        arch.beginPath();
+        arch.arc(passage.x, 484, 48, Math.PI, Math.PI * 2, false);
+        arch.strokePath();
+        arch.lineStyle(2, 0xb5c6a0, 0.3);
+        arch.beginPath();
+        arch.arc(passage.x, 484, 37, Math.PI, Math.PI * 2, false);
+        arch.strokePath();
+        arch.fillStyle(0x9fd9bb, 0.08);
+        arch.fillEllipse(passage.x, 445, 56, 72);
+        for (let n = 0; n < 3; n++) {
+          arch.fillStyle(index === 0 ? 0x9fc99e : 0xc7b27f, 0.45 - n * 0.1);
+          arch.fillCircle(passage.x + (n - 1) * 16, 480 - n * 7, 2 + n);
+        }
+      });
+      this.areaToast = this.add.container(WIDTH / 2, 92).setScrollFactor(0).setDepth(20).setAlpha(0);
+      const plate = this.add.rectangle(0, 0, 310, 54, 0x07100e, 0.86).setStrokeStyle(1, 0x9db89f, 0.5);
+      this.areaTitle = this.add.text(0, -7, "", { fontFamily: "Cinzel, serif", fontSize: "15px", color: "#dce9d9", letterSpacing: 2 }).setOrigin(0.5);
+      this.areaSubtitle = this.add.text(0, 14, "", { fontFamily: "Manrope, sans-serif", fontSize: "9px", color: "#aab9a9", letterSpacing: 1 }).setOrigin(0.5);
+      this.areaToast.add([plate, this.areaTitle, this.areaSubtitle]);
+    }
+
+    updateRoomPassage() {
+      const next = this.roomPassages.find(p => !p.entered && this.player.x >= p.x);
+      if (!next) return;
+      next.entered = true;
+      this.areaIndex += 1;
+      this.areaTitle.setText(next.name);
+      this.areaSubtitle.setText(next.subtitle);
+      this.areaToast.setAlpha(0);
+      this.tweens.killTweensOf(this.areaToast);
+      this.tweens.add({ targets: this.areaToast, alpha: 1, duration: 380, yoyo: true, hold: 1450, ease: "Sine.easeInOut" });
+      if (!this.reducedMotion) this.cameras.main.flash(180, 115, 150, 126, false);
+    }
+
+    spawnDodgeTrail() {
+      if (this.reducedMotion) return;
+      const trail = this.add.ellipse(this.player.x - this.dodgeDirection * 13, this.player.y - 7, 34, 34, 0xa9e7c7, 0.28).setDepth(7);
+      this.tweens.add({ targets: trail, alpha: 0, scaleX: 1.8, scaleY: 0.7, duration: 190, onComplete: () => trail.destroy() });
+      for (let i = 0; i < 3; i++) {
+        const spark = this.add.circle(this.player.x - this.dodgeDirection * (18 + i * 9), this.player.y - 10 + Phaser.Math.Between(-10, 10), 2, 0xc8f5d9, 0.8).setDepth(7);
+        this.tweens.add({ targets: spark, alpha: 0, x: spark.x - this.dodgeDirection * 24, duration: 210, onComplete: () => spark.destroy() });
       }
     }
 
@@ -377,7 +464,7 @@
   });
 
   window.addEventListener("blur", () => {
-    held.left = held.right = held.attack = false;
+    held.left = held.right = held.attack = held.jump = false;
     if (sceneRef) { sceneRef.jumpQueued = false; sceneRef.dodgeQueued = false; }
   });
 
@@ -387,12 +474,13 @@
       event.preventDefault();
       if (key === "left" || key === "right") held[key] = true;
       if (key === "attack") held.attack = true;
-      if (key === "jump" && sceneRef) sceneRef.jumpQueued = true;
+      if (key === "jump" && sceneRef) { sceneRef.jumpQueued = true; held.jump = true; }
       if (key === "dodge" && sceneRef) sceneRef.dodgeQueued = true;
     };
     const up = event => {
       event.preventDefault();
       if (key === "left" || key === "right" || key === "attack") held[key] = false;
+      if (key === "jump") held.jump = false;
     };
     button.addEventListener("pointerdown", down);
     button.addEventListener("pointerup", up);
