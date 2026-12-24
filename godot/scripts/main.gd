@@ -323,10 +323,10 @@ func _build_hud() -> void:
     pause_panel.anchor_right = 0.5
     pause_panel.anchor_top = 0.5
     pause_panel.anchor_bottom = 0.5
-    pause_panel.offset_left = -170
-    pause_panel.offset_right = 170
-    pause_panel.offset_top = -125
-    pause_panel.offset_bottom = 125
+    pause_panel.offset_left = -205
+    pause_panel.offset_right = 205
+    pause_panel.offset_top = -185
+    pause_panel.offset_bottom = 185
     pause_panel.visible = false
     root.add_child(pause_panel)
 
@@ -342,6 +342,10 @@ func _build_hud() -> void:
     resume_button.text = "CONTINUAR"
     resume_button.pressed.connect(_toggle_pause)
     pause_column.add_child(resume_button)
+    _add_audio_slider(pause_column, "VOLUME GERAL", "master", "set_master_volume")
+    _add_audio_slider(pause_column, "MÚSICA", "music", "set_music_volume")
+    _add_audio_slider(pause_column, "AMBIÊNCIA", "ambience", "set_ambience_volume")
+    _add_audio_slider(pause_column, "EFEITOS", "sfx", "set_sfx_volume")
     var pause_restart := Button.new()
     pause_restart.text = "RECOMEÇAR REGIÃO"
     pause_restart.pressed.connect(func():
@@ -349,6 +353,27 @@ func _build_hud() -> void:
         get_tree().reload_current_scene()
     )
     pause_column.add_child(pause_restart)
+
+func _add_audio_slider(parent: VBoxContainer, caption: String, category: String, setter_method: String) -> void:
+    if not is_instance_valid(audio_director):
+        return
+    var row := VBoxContainer.new()
+    row.add_theme_constant_override("separation", 2)
+    var title := Label.new()
+    title.text = caption
+    title.add_theme_font_size_override("font_size", 13)
+    row.add_child(title)
+    var slider := HSlider.new()
+    slider.min_value = 0.0
+    slider.max_value = 1.0
+    slider.step = 0.05
+    slider.custom_minimum_size = Vector2(280, 20)
+    slider.value = float(audio_director.call("get_volume", category))
+    slider.value_changed.connect(func(value: float):
+        audio_director.call(setter_method, value)
+    )
+    row.add_child(slider)
+    parent.add_child(row)
 
 func _toggle_pause() -> void:
     if game_over:

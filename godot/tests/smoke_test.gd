@@ -110,6 +110,12 @@ func _run_checks() -> void:
     audio_director.set_master_volume(0.37)
     assert(is_equal_approx(audio_director.get_volume("master"), 0.37), "Audio master volume must update immediately")
     audio_director.set_master_volume(original_master_volume)
+    audio_director.set_music_volume(0.41)
+    assert(is_equal_approx(audio_director.get_volume("music"), 0.41), "Music volume must be independently adjustable")
+    audio_director.set_music_volume(0.65)
+    audio_director.set_sfx_volume(0.52)
+    assert(is_equal_approx(audio_director.get_volume("sfx"), 0.52), "SFX volume must be independently adjustable")
+    audio_director.set_sfx_volume(0.8)
     var main_scene := MAIN_SCENE.instantiate()
     root.add_child(main_scene)
     # Keep later interaction checks independent from a previously completed local save.

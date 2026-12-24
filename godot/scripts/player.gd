@@ -225,6 +225,9 @@ func request_dodge() -> void:
         return
     dodge_time = DODGE_DURATION
     dodge_cooldown = DODGE_COOLDOWN
+    var audio_director := get_node_or_null("/root/AudioDirector")
+    if is_instance_valid(audio_director):
+        audio_director.call("play_dodge")
     invulnerability = 0.3
     velocity.x = facing * DODGE_SPEED
 
