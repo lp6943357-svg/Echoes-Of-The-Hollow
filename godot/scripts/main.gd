@@ -32,7 +32,7 @@ var pause_panel: PanelContainer
 var fragment_area := Rect2(2440, 520, 54, 70)
 var healing_motes := [Rect2(850, 555, 30, 42), Rect2(1900, 555, 30, 42)]
 var motes_collected := {0: false, 1: false}
-var memory_shards := [Rect2(535, 385, 28, 38), Rect2(1115, 365, 28, 38), Rect2(1855, 350, 28, 38)]
+var memory_shards := [Rect2(535, 385, 28, 38), Rect2(1115, 445, 28, 38), Rect2(1855, 350, 28, 38)]
 var memory_shards_found := [false, false, false]
 var memory_counter: Label
 var thorn_zones := [Rect2(590, 610, 90, 42), Rect2(1190, 610, 90, 42), Rect2(1710, 610, 90, 42)]
@@ -62,8 +62,9 @@ func _build_world() -> void:
 
     var platforms := [
         Vector3(370, 520, 180), Vector3(700, 455, 170),
-        Vector3(980, 535, 150), Vector3(1430, 500, 190),
-        Vector3(1780, 440, 180), Vector3(2110, 520, 190)
+        Vector3(980, 535, 150), Vector3(1270, 500, 190),
+        Vector3(1580, 470, 180), Vector3(1880, 440, 180),
+        Vector3(2180, 520, 190)
     ]
     for platform_data in platforms:
         var platform := StaticBody2D.new()
