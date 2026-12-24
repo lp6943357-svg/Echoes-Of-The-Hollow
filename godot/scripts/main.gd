@@ -107,6 +107,10 @@ func _build_hud() -> void:
     enemy_health_label.text = "VIGIAS  ♥ ♥ ♥  /  ♥ ♥ ♥"
     enemy_health_label.add_theme_font_size_override("font_size", 16)
     column.add_child(enemy_health_label)
+    checkpoint_label = Label.new()
+    checkpoint_label.text = "MARCO  NÃO ATIVADO"
+    checkpoint_label.add_theme_font_size_override("font_size", 14)
+    column.add_child(checkpoint_label)
 
     message_label = Label.new()
     message_label.anchor_left = 0.5
@@ -286,6 +290,8 @@ func _load_checkpoint() -> void:
     if save.load(SAVE_PATH) == OK:
         checkpoint_position.x = clampf(float(save.get_value("progress", "checkpoint_x", 120.0)), 120.0, CHECKPOINT_X)
         checkpoint_activated = checkpoint_position.x >= CHECKPOINT_X
+    if is_instance_valid(checkpoint_label):
+        checkpoint_label.text = "MARCO  ATIVADO" if checkpoint_activated else "MARCO  NÃO ATIVADO"
 
 func _activate_checkpoint() -> void:
     checkpoint_activated = true
