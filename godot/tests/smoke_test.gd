@@ -3,6 +3,7 @@ extends SceneTree
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const BOSS_SCENE := preload("res://scenes/forest_boss.tscn")
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const MAIN_SCENE := preload("res://scenes/main.tscn")
 
 func _initialize() -> void:
     call_deferred("_run_checks")
@@ -46,5 +47,11 @@ func _run_checks() -> void:
     boss._process(0.016)
     assert(boss.phase_two, "Boss must enter its aggressive second phase at half health")
 
-    print("ECHOES SMOKE TEST: player movement state and Forest Warden encounter passed")
+    var main_scene := MAIN_SCENE.instantiate()
+    root.add_child(main_scene)
+    var parallax := main_scene.get_node_or_null("ParallaxBackground") as ParallaxBackground
+    assert(parallax != null, "Forest region must include a parallax background")
+    assert(parallax.get_child_count() == 3, "Forest region must use three parallax depth layers")
+
+    print("ECHOES SMOKE TEST: player, combo, boss phases and forest parallax passed")
     quit(0)
