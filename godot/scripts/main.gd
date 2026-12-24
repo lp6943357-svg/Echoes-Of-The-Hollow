@@ -422,7 +422,11 @@ func _process(delta: float) -> void:
     if contact_cooldown <= 0.0:
         for target in [enemy, enemy_guardian, forest_boss]:
             if is_instance_valid(target) and target.alive and target.attack_lunge > 0.0 and player.global_position.distance_to(target.global_position) < 58.0:
+                var previous_health := player.health
                 player.take_damage()
+                if player.health < previous_health:
+                    player.velocity.x = signf(player.global_position.x - target.global_position.x) * 260.0
+                    player.velocity.y = -175.0
                 contact_cooldown = 0.9
                 break
     for mote_index in range(healing_motes.size()):
