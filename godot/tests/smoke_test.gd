@@ -114,7 +114,10 @@ func _run_checks() -> void:
     for action in ["move_left", "move_right", "attack", "dodge", "jump"]:
         var touch_button: TouchScreenButton = main_scene.touch_control_buttons[action]
         assert(touch_button != null and touch_button.action == action, "Touch control must map to its matching input action: " + action)
+        assert(InputMap.has_action(action), "Every touch control must target a configured input action: " + action)
+        assert(touch_button.passby_press, "Touch controls must support sliding a finger between controls")
         assert(touch_button.shape is CircleShape2D, "Touch controls must use independent circular hit areas")
+        assert(touch_button.shape.radius >= 45.0, "Touch hit areas must remain comfortable for phone screens")
     assert(main_scene.pause_button.offset_top >= main_scene.memory_counter.offset_bottom + 8, "Pause button must not overlap the memory counter on the mobile HUD")
     assert(main_scene.memory_counter.text == "MEMÓRIA  " + str(main_scene.memory_shards_found.count(true)) + "/3", "Memory HUD must restore the saved collection count on startup")
     main_scene.motes_collected[0] = true

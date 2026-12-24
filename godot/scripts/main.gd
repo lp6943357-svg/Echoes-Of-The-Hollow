@@ -385,6 +385,8 @@ func _add_touch_button(caption: String, action: String) -> void:
     visual.polygon = points
     visual.color = Color(0.12, 0.22, 0.22, 0.72)
     button.add_child(visual)
+    button.pressed.connect(_set_touch_button_state.bind(visual, true))
+    button.released.connect(_set_touch_button_state.bind(visual, false))
 
     var outline := Line2D.new()
     outline.width = 3.0
@@ -403,6 +405,12 @@ func _add_touch_button(caption: String, action: String) -> void:
     button.add_child(label)
     touch_controls_root.add_child(button)
     touch_control_buttons[action] = button
+
+func _set_touch_button_state(visual: Polygon2D, pressed: bool) -> void:
+    if not is_instance_valid(visual):
+        return
+    visual.color = Color(0.25, 0.52, 0.42, 0.92) if pressed else Color(0.12, 0.22, 0.22, 0.72)
+    visual.scale = Vector2.ONE * (1.08 if pressed else 1.0)
 
 func _layout_touch_controls() -> void:
     if not is_instance_valid(touch_controls_root):

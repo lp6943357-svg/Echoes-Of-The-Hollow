@@ -60,3 +60,8 @@ Os arquivos Phaser na raiz foram preservados como referência histórica enquant
 ## Verificação automatizada
 
 O workflow do GitHub Actions importa o projeto com Godot 4.5.1, executa a cena principal sem interface e roda testes de fumaça para movimento, câmera, esquiva, combo de três golpes, dano escalável, transição de fase do Guardião, parallax, coleta de memórias, persistência do checkpoint e esquiva perfeita com janela de contra-ataque.
+
+
+## Organização do estúdio
+
+O projeto segue o modelo de Estúdio Completo, com equipes de gameplay/controles, arte/animação, mundo/narrativa, áudio, QA/Android e direção técnica. As responsabilidades, prioridades e regras de integração estão em [STUDIO.md](STUDIO.md).
