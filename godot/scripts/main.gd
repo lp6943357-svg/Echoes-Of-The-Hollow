@@ -24,6 +24,8 @@ var objective_label: Label
 var enemy_health_label: Label
 var boss_health_label: Label
 var checkpoint_label: Label
+var combo_label: Label
+var combo_display_time := 0.0
 var restart_button: Button
 var pause_button: Button
 var pause_panel: PanelContainer
@@ -135,6 +137,18 @@ func _build_hud() -> void:
     message_label.text = "FLORESTA DOS ECOS  ·  CAPÍTULO I"
     message_label.add_theme_font_size_override("font_size", 20)
     root.add_child(message_label)
+
+    combo_label = Label.new()
+    combo_label.anchor_left = 0.5
+    combo_label.anchor_right = 0.5
+    combo_label.offset_left = -130
+    combo_label.offset_right = 130
+    combo_label.offset_top = 78
+    combo_label.offset_bottom = 110
+    combo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    combo_label.add_theme_font_size_override("font_size", 18)
+    combo_label.text = ""
+    root.add_child(combo_label)
 
     fragment_counter = Label.new()
     fragment_counter.anchor_left = 1.0
@@ -260,6 +274,8 @@ func _on_viewport_resized() -> void:
 func _on_player_attack(combo_step: int) -> void:
     if game_over:
         return
+    combo_display_time = 0.9
+    combo_label.text = "CORTE I" if combo_step == 1 else ("CORTE II" if combo_step == 2 else "FINALIZADOR")
     var reach := 135.0 if combo_step == 3 else 100.0
     var damage := 2 if combo_step == 3 else 1
     for target in [enemy, enemy_guardian, forest_boss]:
@@ -330,6 +346,9 @@ func _activate_checkpoint() -> void:
 
 func _process(delta: float) -> void:
     contact_cooldown = maxf(0.0, contact_cooldown - delta)
+    combo_display_time = maxf(0.0, combo_display_time - delta)
+    if combo_display_time <= 0.0 and is_instance_valid(combo_label):
+        combo_label.text = ""
     if game_over or not is_instance_valid(player):
         return
     if not checkpoint_activated and player.global_position.x >= CHECKPOINT_X:
