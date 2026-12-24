@@ -2,6 +2,7 @@ extends SceneTree
 
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const BOSS_SCENE := preload("res://scenes/forest_boss.tscn")
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 
 func _initialize() -> void:
     call_deferred("_run_checks")
@@ -12,6 +13,7 @@ func _run_checks() -> void:
     await process_frame
     assert(player.is_in_group("player"), "Player must register in the player group")
     assert(player.health == player.MAX_HEALTH, "Player must start with full health")
+    assert(player.get_node_or_null("Camera2D") is Camera2D, "Player must have a follow camera")
     player.request_dodge()
     assert(player.dodge_time > 0.0, "Dodge input must start a dodge")
     player.request_attack()
@@ -19,6 +21,12 @@ func _run_checks() -> void:
     player.attack_cooldown = 0.0
     player.request_attack()
     assert(player.combo_step == 2, "A timed follow-up must advance the melee combo")
+
+    var stalker := ENEMY_SCENE.instantiate() as EchoStalker
+    root.add_child(stalker)
+    await process_frame
+    stalker.receive_hit(2)
+    assert(stalker.health == 1, "Combo-scaled damage must reduce a stalker by two health")
 
     var boss := BOSS_SCENE.instantiate() as ForestWarden
     root.add_child(boss)
@@ -29,6 +37,9 @@ func _run_checks() -> void:
     assert(boss.activated, "Forest Warden must activate when requested")
     boss.receive_boss_hit(2)
     assert(boss.health == boss.MAX_HEALTH - 2, "Heavy combo finisher must deal two points of damage")
+    assert(boss.phase_two == false, "Boss should not enter phase two above its threshold")
+    boss.receive_boss_hit(2)
+    assert(boss.health == boss.PHASE_TWO_HEALTH, "Boss health should reach the phase transition threshold")
 
     print("ECHOES SMOKE TEST: player movement state and Forest Warden encounter passed")
     quit(0)
