@@ -17,6 +17,12 @@ func _run_checks() -> void:
     var follow_camera := player.get_node_or_null("Camera2D") as Camera2D
     assert(follow_camera != null, "Player must have a follow camera")
     assert(follow_camera.offset.y == -80.0, "Camera must frame the player above the lower third of the screen")
+    player.take_damage()
+    assert(player.health == player.MAX_HEALTH - 1, "Taking a hit must reduce player health")
+    assert(player.camera_shake_time > 0.0, "Taking a hit must trigger brief camera shake feedback")
+    player.restore_at_checkpoint(Vector2.ZERO)
+    assert(player.camera_shake_time == 0.0, "Respawning must clear camera shake")
+    assert(follow_camera.offset == player.camera_base_offset, "Respawning must restore the camera framing")
     player.request_dodge()
     assert(player.dodge_time > 0.0, "Dodge input must start a dodge")
     player.request_attack()

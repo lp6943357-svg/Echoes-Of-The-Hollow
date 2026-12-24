@@ -35,6 +35,10 @@ var touch_left := false
 var touch_right := false
 var touch_jump := false
 var touch_jump_release_pending := false
+var follow_camera: Camera2D
+var camera_base_offset := Vector2(0, -80)
+var camera_shake_time := 0.0
+var camera_shake_strength := 0.0
 
 func _ready() -> void:
     _configure_inputs()
@@ -43,18 +47,18 @@ func _ready() -> void:
     health_changed.emit(health, MAX_HEALTH)
 
 func _configure_camera() -> void:
-    var camera := Camera2D.new()
-    camera.position_smoothing_enabled = true
-    camera.position_smoothing_speed = 5.0
-    camera.offset = Vector2(0, -80)
-    camera.limit_left = 0
-    camera.limit_top = 0
-    camera.limit_right = WORLD_RIGHT
-    camera.limit_bottom = 720
-    camera.drag_horizontal_enabled = false
-    camera.drag_vertical_enabled = false
-    add_child(camera)
-    camera.make_current()
+    follow_camera = Camera2D.new()
+    follow_camera.position_smoothing_enabled = true
+    follow_camera.position_smoothing_speed = 5.0
+    follow_camera.offset = camera_base_offset
+    follow_camera.limit_left = 0
+    follow_camera.limit_top = 0
+    follow_camera.limit_right = WORLD_RIGHT
+    follow_camera.limit_bottom = 720
+    follow_camera.drag_horizontal_enabled = false
+    follow_camera.drag_vertical_enabled = false
+    add_child(follow_camera)
+    follow_camera.make_current()
 
 func _configure_inputs() -> void:
     var bindings := {
@@ -83,6 +87,7 @@ func _physics_process(delta: float) -> void:
     if combo_chain_time <= 0.0 and attack_cooldown <= 0.0:
         combo_step = 0
     invulnerability = maxf(0.0, invulnerability - delta)
+    _update_camera_shake(delta)
     dodge_time = maxf(0.0, dodge_time - delta)
     dodge_cooldown = maxf(0.0, dodge_cooldown - delta)
     jump_buffer_time = maxf(0.0, jump_buffer_time - delta)
@@ -137,6 +142,21 @@ func _physics_process(delta: float) -> void:
     global_position.x = clampf(global_position.x, 20.0, WORLD_RIGHT - 20.0)
     queue_redraw()
 
+func _update_camera_shake(delta: float) -> void:
+    if not is_instance_valid(follow_camera):
+        return
+    camera_shake_time = maxf(0.0, camera_shake_time - delta)
+    if camera_shake_time <= 0.0:
+        camera_shake_strength = 0.0
+        follow_camera.offset = camera_base_offset
+        return
+    var fade := camera_shake_time / 0.24
+    var phase := float(Time.get_ticks_msec()) * 0.075
+    follow_camera.offset = camera_base_offset + Vector2(
+        sin(phase) * camera_shake_strength * fade,
+        cos(phase * 1.31) * camera_shake_strength * fade * 0.62
+    )
+
 func request_attack() -> void:
     if attack_cooldown > 0.0 or health <= 0:
         return
@@ -174,6 +194,10 @@ func restore_at_checkpoint(spawn_position: Vector2) -> void:
     velocity = Vector2.ZERO
     health = MAX_HEALTH
     invulnerability = 1.2
+    camera_shake_time = 0.0
+    camera_shake_strength = 0.0
+    if is_instance_valid(follow_camera):
+        follow_camera.offset = camera_base_offset
     dodge_time = 0.0
     dodge_cooldown = 0.0
     coyote_time = 0.0
@@ -200,8 +224,12 @@ func heal(amount: int = 1) -> void:
 func take_damage(amount: int = 1) -> void:
     if invulnerability > 0.0 or health <= 0:
         return
+    var previous_health := health
     health = maxi(0, health - amount)
     invulnerability = 0.85
+    if health < previous_health:
+        camera_shake_time = 0.24
+        camera_shake_strength = 9.0
     health_changed.emit(health, MAX_HEALTH)
     if health == 0:
         defeated.emit()

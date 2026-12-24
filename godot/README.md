@@ -14,7 +14,7 @@ Este é o início da versão nativa em **Godot 4**, com orientação horizontal 
 - Botão de pausa no canto superior direito: continuar ou reiniciar a região.
 - A câmera lateral acompanha o protagonista com suavização e limites do mundo; o personagem fica enquadrado abaixo do centro para enxergar melhor o caminho.
 - A Floresta dos Ecos usa três camadas de parallax (montanhas distantes, árvores próximas e névoa), vegetação luminosa, plataformas secretas marcadas por brilho sutil e um altar de pedra no checkpoint.
-- Esquivar produz um rastro luminoso; golpes inimigos que acertam causam recuo físico no protagonista.
+- Esquivar produz um rastro luminoso; golpes inimigos que acertam causam recuo físico no protagonista e um breve tremor de câmera para reforçar o impacto. O tremor desaparece suavemente e é limpo ao renascer.
 - Uma esquiva no instante do bote cria uma janela de contra-ataque: mantém o combo ativo, reduz o tempo até o próximo golpe e exibe “ESQUIVA PERFEITA”.
 - Três trechos de espinhos no chão causam dano e empurram o protagonista; salte sobre eles.
 - Ecos curativos opcionais aparecem pelo caminho; recolha-os para recuperar um ponto de vida.
