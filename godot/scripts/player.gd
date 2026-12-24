@@ -10,12 +10,22 @@ const JUMP_VELOCITY := -560.0
 const GRAVITY := 1500.0
 const DODGE_SPEED := 650.0
 const DODGE_DURATION := 0.18
+const DODGE_COOLDOWN := 0.55
+const COYOTE_TIME := 0.11
+const JUMP_BUFFER_TIME := 0.12
+const GROUND_ACCELERATION := 2400.0
+const AIR_ACCELERATION := 1500.0
+const GROUND_DECELERATION := 3000.0
+const AIR_DECELERATION := 900.0
 const MAX_HEALTH := 3
 const WORLD_RIGHT := 2600
 
 var health := MAX_HEALTH
 var facing := 1
 var dodge_time := 0.0
+var dodge_cooldown := 0.0
+var coyote_time := 0.0
+var jump_buffer_time := 0.0
 var attack_cooldown := 0.0
 var attack_visual_time := 0.0
 var invulnerability := 0.0
@@ -67,6 +77,13 @@ func _physics_process(delta: float) -> void:
     attack_visual_time = maxf(0.0, attack_visual_time - delta)
     invulnerability = maxf(0.0, invulnerability - delta)
     dodge_time = maxf(0.0, dodge_time - delta)
+    dodge_cooldown = maxf(0.0, dodge_cooldown - delta)
+    jump_buffer_time = maxf(0.0, jump_buffer_time - delta)
+
+    if is_on_floor():
+        coyote_time = COYOTE_TIME
+    else:
+        coyote_time = maxf(0.0, coyote_time - delta)
 
     var axis := Input.get_axis("move_left", "move_right")
     if touch_left:
@@ -78,12 +95,20 @@ func _physics_process(delta: float) -> void:
     if axis != 0.0:
         facing = signi(axis)
 
+    if Input.is_action_just_pressed("jump") or touch_jump:
+        jump_buffer_time = JUMP_BUFFER_TIME
+        touch_jump = false
+
     if not is_on_floor():
         velocity.y += GRAVITY * delta
 
-    if (Input.is_action_just_pressed("jump") or touch_jump) and is_on_floor():
+    if jump_buffer_time > 0.0 and coyote_time > 0.0:
         velocity.y = JUMP_VELOCITY
-        touch_jump = false
+        jump_buffer_time = 0.0
+        coyote_time = 0.0
+
+    if Input.is_action_just_released("jump") and velocity.y < 0.0:
+        velocity.y *= 0.52
 
     if Input.is_action_just_pressed("dodge"):
         request_dodge()
@@ -91,7 +116,11 @@ func _physics_process(delta: float) -> void:
     if dodge_time > 0.0:
         velocity.x = facing * DODGE_SPEED
     else:
-        velocity.x = move_toward(velocity.x, axis * SPEED, 1800.0 * delta)
+        var acceleration := GROUND_ACCELERATION if is_on_floor() else AIR_ACCELERATION
+        var deceleration := GROUND_DECELERATION if is_on_floor() else AIR_DECELERATION
+        var target_speed := axis * SPEED
+        var rate := acceleration if absf(axis) > 0.01 else deceleration
+        velocity.x = move_toward(velocity.x, target_speed, rate * delta)
 
     if Input.is_action_just_pressed("attack"):
         request_attack()
@@ -109,9 +138,10 @@ func request_attack() -> void:
     queue_redraw()
 
 func request_dodge() -> void:
-    if dodge_time > 0.0 or health <= 0:
+    if dodge_time > 0.0 or dodge_cooldown > 0.0 or health <= 0:
         return
     dodge_time = DODGE_DURATION
+    dodge_cooldown = DODGE_COOLDOWN
     invulnerability = 0.3
     velocity.x = facing * DODGE_SPEED
 
@@ -129,6 +159,9 @@ func restore_at_checkpoint(spawn_position: Vector2) -> void:
     health = MAX_HEALTH
     invulnerability = 1.2
     dodge_time = 0.0
+    dodge_cooldown = 0.0
+    coyote_time = 0.0
+    jump_buffer_time = 0.0
     attack_cooldown = 0.0
     touch_left = false
     touch_right = false
