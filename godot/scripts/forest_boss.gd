@@ -37,7 +37,7 @@ func _process(delta: float) -> void:
     var phase_speed := 1.45 if phase_two else 1.0
     var windup_duration := 0.48 if phase_two else 0.72
     var lunge_duration := 0.30 if phase_two else 0.24
-    var lunge_speed := 390.0 if phase_two else 330.0
+    var lunge_speed := (470.0 if phase_two else 370.0) if attack_pattern == 1 else (390.0 if phase_two else 330.0)
     var horizontal_distance := INF
     var can_track := false
     if is_instance_valid(target):
@@ -99,8 +99,12 @@ func _draw() -> void:
 
     if attack_windup > 0.0:
         var pulse := 0.45 + 0.45 * sin(Time.get_ticks_msec() / 75.0)
-        draw_arc(Vector2(facing * 18.0, -34.0), 70.0, deg_to_rad(-62), deg_to_rad(62), 24, Color(1.0, 0.30, 0.22, pulse), 7.0, true)
-        draw_circle(Vector2(0, -104), 9.0, Color(1.0, 0.34, 0.22, pulse))
+        if attack_pattern == 0:
+            draw_arc(Vector2(facing * 18.0, -34.0), 70.0, deg_to_rad(-62), deg_to_rad(62), 24, Color(1.0, 0.30, 0.22, pulse), 7.0, true)
+            draw_circle(Vector2(0, -104), 9.0, Color(1.0, 0.34, 0.22, pulse))
+        else:
+            draw_arc(Vector2(0, -4), 58.0, 0.0, TAU, 28, Color(1.0, 0.55, 0.28, pulse), 6.0, true)
+            draw_line(Vector2(-58, -4), Vector2(58, -4), Color(1.0, 0.55, 0.28, pulse), 4.0)
     var shell := Color("e8f0d4") if hit_flash > 0.0 else (Color("7f9272") if phase_two else Color("465d56"))
     draw_colored_polygon(PackedVector2Array([
         Vector2(-40, -4), Vector2(-48, -52), Vector2(-27, -91),
