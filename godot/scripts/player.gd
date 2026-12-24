@@ -170,7 +170,6 @@ func restore_at_checkpoint(spawn_position: Vector2) -> void:
     touch_left = false
     touch_right = false
     touch_jump = false
-    touch_jump_held = false
     touch_jump_release_pending = false
     health_changed.emit(health, MAX_HEALTH)
     queue_redraw()
