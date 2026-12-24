@@ -48,3 +48,34 @@ h1 em{font-weight:400;color:#b8c7bb}
 .result #result-restart:hover{background:#d4bd94}
 .hud .objective{max-width:min(65%,560px);line-height:1.5}
 @media(max-width:700px){.hud .objective{max-width:58%;font-size:6.5px}.memory{font-size:7px}.health span{width:10px;height:10px}}
+
+/* Android: experiência principal em paisagem, ocupando a tela inteira. */
+.rotate-prompt{display:none}
+@media(max-width:700px) and (orientation:landscape){
+  html,body{width:100%;height:100%;min-height:100%;overflow:hidden}
+  body{display:block;padding:0}
+  .game-shell{width:100vw;height:100svh;max-width:none;border:0;display:flex;flex-direction:column}
+  .topbar{flex:0 0 42px;padding:6px 16px}
+  .brand{font-size:10px;gap:8px}
+  .brand-mark{font-size:16px}
+  .chapter{font-size:7px}
+  .stage{flex:1;min-height:0;aspect-ratio:auto;width:100%;}
+  .bottom-bar{flex:0 0 28px;padding:4px 10px;font-size:7px;gap:clamp(12px,3vw,30px)}
+  .intro{left:7%;top:13%;width:min(340px,55%)}
+  .intro .eyebrow{font-size:7px;margin-bottom:10px}
+  .intro h1{font-size:clamp(30px,6vh,48px)}
+  .intro-copy{font-size:9px;line-height:1.5;margin:12px 0 14px;max-width:250px}
+  #start-button{padding:10px 13px;font-size:8px}
+  .hud{top:12px;left:16px;right:16px;gap:12px}
+  .hud .objective{font-size:7px;max-width:65%}
+  .health span{width:10px;height:10px}
+  .memory{font-size:7px}
+  .mobile-controls{display:flex;bottom:12px;left:18px;right:18px}
+  .mobile-controls button{width:42px;height:42px;font-size:16px;background:#101b1ba8}
+}
+@media(max-width:700px) and (orientation:portrait){
+  .rotate-prompt{position:absolute;z-index:10;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:30px;background:#080f11f2;color:#dce9df}
+  .rotate-prompt span{font-size:42px;color:#c3a879}
+  .rotate-prompt strong{font:600 13px Cinzel,serif;letter-spacing:.16em}
+  .rotate-prompt small{max-width:240px;font-size:10px;line-height:1.7;color:#9eada2}
+}
