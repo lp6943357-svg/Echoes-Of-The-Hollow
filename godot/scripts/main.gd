@@ -32,8 +32,13 @@ var pause_panel: PanelContainer
 var fragment_area := Rect2(2440, 520, 54, 70)
 var healing_motes := [Rect2(850, 555, 30, 42), Rect2(1900, 555, 30, 42)]
 var motes_collected := {0: false, 1: false}
-var memory_shards := [Rect2(535, 385, 28, 38), Rect2(1115, 445, 28, 38), Rect2(1855, 350, 28, 38)]
+var memory_shards := [Rect2(356, 494, 28, 28), Rect2(1256, 474, 28, 28), Rect2(1866, 414, 28, 28)]
 var memory_shards_found := [false, false, false]
+var memory_lore := [
+    "A FLORESTA LEMBRA DO PRIMEIRO GUARDIÃO.",
+    "AS RAÍZES GUARDAM NOMES QUE O MUNDO ESQUECEU.",
+    "QUANDO O ÚLTIMO SINO SILENCIAR, O CAMINHO SE ABRIRÁ."
+]
 var memory_counter: Label
 var thorn_zones := [Rect2(590, 610, 90, 42), Rect2(1190, 610, 90, 42), Rect2(1710, 610, 90, 42)]
 
@@ -485,7 +490,7 @@ func _process(delta: float) -> void:
             _save_memory_shards()
             var found_count := memory_shards_found.count(true)
             memory_counter.text = "MEMÓRIA  " + str(found_count) + "/3"
-            message_label.text = "LEMBRANÇA RECUPERADA  " + str(found_count) + "/3"
+            message_label.text = memory_lore[shard_index]
             queue_redraw()
     for mote_index in range(healing_motes.size()):
         if motes_collected[mote_index]:
@@ -527,6 +532,16 @@ func _draw() -> void:
     for i in range(58):
         var x := float(i) * 46.0
         draw_line(Vector2(x, FLOOR_Y), Vector2(x + 12, FLOOR_Y - 18 - float(i % 4) * 5), Color("526451"), 3.0)
+    for i in range(7):
+        var plant_x := 155.0 + float(i) * 365.0
+        var plant_height := 16.0 + float(i % 3) * 6.0
+        draw_line(Vector2(plant_x, FLOOR_Y + 1), Vector2(plant_x - 7, FLOOR_Y - plant_height), Color("536f60"), 3.0)
+        draw_line(Vector2(plant_x, FLOOR_Y + 1), Vector2(plant_x + 9, FLOOR_Y - plant_height - 5), Color("6c8a70"), 3.0)
+        draw_circle(Vector2(plant_x + 15, FLOOR_Y - 12), 5.0, Color("a4d4ad"))
+        draw_circle(Vector2(plant_x + 15, FLOOR_Y - 12), 2.0, Color("d7f5c9"))
+    draw_line(Vector2(CHECKPOINT_X - 32, 650), Vector2(CHECKPOINT_X - 32, 555), Color("536f60"), 7.0)
+    draw_line(Vector2(CHECKPOINT_X + 32, 650), Vector2(CHECKPOINT_X + 32, 555), Color("536f60"), 7.0)
+    draw_arc(Vector2(CHECKPOINT_X, 557), 32.0, PI, TAU, 18, Color("8aa99a"), 5.0, true)
     draw_line(Vector2(CHECKPOINT_X, 650), Vector2(CHECKPOINT_X, 555), Color(0.42, 0.86, 0.72, 0.75), 4.0)
     draw_circle(Vector2(CHECKPOINT_X, 548), 13.0, Color(0.48, 0.96, 0.78, 0.2))
     draw_circle(Vector2(CHECKPOINT_X, 548), 6.0, Color("a7f3cf") if checkpoint_activated else Color("526b65"))

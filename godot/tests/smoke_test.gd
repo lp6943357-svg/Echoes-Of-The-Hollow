@@ -54,6 +54,9 @@ func _run_checks() -> void:
     assert(parallax != null, "Forest region must include a parallax background")
     assert(parallax.get_child_count() == 3, "Forest region must use three parallax depth layers")
     assert(main_scene.memory_shards.size() == 3, "Forest region must contain three hidden memory shards")
+    assert(main_scene.memory_shards[0].has_point(Vector2(370, 508)), "First memory shard must be collectible while standing on the first platform")
+    assert(main_scene.memory_shards[1].has_point(Vector2(1270, 488)), "Second memory shard must be collectible while standing on the fourth platform")
+    assert(main_scene.memory_shards[2].has_point(Vector2(1880, 428)), "Third memory shard must be collectible while standing on the sixth platform")
     assert(main_scene.get_child_count() > 10, "Forest region must instantiate its traversal platforms and gameplay actors")
     assert(main_scene.thorn_zones.size() == 3, "Forest region must include three visible thorn hazards")
     assert(main_scene.memory_counter.text == "MEMÓRIA  " + str(main_scene.memory_shards_found.count(true)) + "/3", "Memory HUD must restore the saved collection count on startup")
@@ -61,6 +64,7 @@ func _run_checks() -> void:
     main_scene._process(0.016)
     assert(main_scene.memory_shards_found[0], "Touching a memory shard must collect it")
     assert(main_scene.memory_counter.text == "MEMÓRIA  1/3", "Memory HUD must update after collection")
+    assert(main_scene.message_label.text == main_scene.memory_lore[0], "Collecting a memory shard must reveal its narrative fragment")
     main_scene.memory_shards_found[0] = false
     main_scene._load_memory_shards()
     assert(main_scene.memory_shards_found[0], "Collected memory shards must persist in the local save")
