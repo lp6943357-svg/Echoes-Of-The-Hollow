@@ -13,11 +13,11 @@ Este é o início da versão nativa em **Godot 4**, com orientação horizontal 
 - Tela touch: botões ampliados na parte inferior da tela para mover, pular, atacar e esquivar. Segurar e soltar PULAR controla a altura do salto.
 - Botão de pausa no canto superior direito: continuar ou reiniciar a região.
 - A câmera lateral acompanha o protagonista com suavização e limites do mundo; o personagem fica enquadrado abaixo do centro para enxergar melhor o caminho.
-- A Floresta dos Ecos usa três camadas de parallax (montanhas distantes, árvores próximas e névoa), vegetação luminosa e um altar de pedra no checkpoint para dar identidade à região.
+- A Floresta dos Ecos usa três camadas de parallax (montanhas distantes, árvores próximas e névoa), vegetação luminosa, plataformas secretas marcadas por brilho sutil e um altar de pedra no checkpoint.
 - Esquivar produz um rastro luminoso; golpes inimigos que acertam causam recuo físico no protagonista.
 - Três trechos de espinhos no chão causam dano e empurram o protagonista; salte sobre eles.
 - Ecos curativos opcionais aparecem pelo caminho; recolha-os para recuperar um ponto de vida.
-- Três fragmentos de memória ficam nas plataformas da floresta. Cada um revela uma frase da história, atualiza o HUD e permanece coletado no salvamento local entre sessões.
+- Duas plataformas elevadas formam uma rota secreta opcional acima do caminho principal. Explore os desvios para encontrar os fragmentos de memória; cada um revela uma frase da história, atualiza o HUD e permanece coletado no salvamento local entre sessões.
 - O combate corpo a corpo tem uma sequência de três golpes: dois cortes rápidos e um finalizador mais forte e de maior alcance. Encadeie os ataques dentro da janela do combo.
 - Os Vigias detectam o protagonista, perseguem dentro de uma área limitada e anunciam o bote antes de avançar. O dano acontece durante o bote, dando uma janela para esquivar.
 - Após os dois Vigias, enfrente o Guardião da Floresta: chefe com oito pontos de vida, telegraph de ataque e uma segunda fase mais agressiva quando está ferido. O fragmento final só aparece após derrotá-lo.

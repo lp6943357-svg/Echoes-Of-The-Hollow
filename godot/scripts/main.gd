@@ -32,7 +32,7 @@ var pause_panel: PanelContainer
 var fragment_area := Rect2(2440, 520, 54, 70)
 var healing_motes := [Rect2(850, 555, 30, 42), Rect2(1900, 555, 30, 42)]
 var motes_collected := {0: false, 1: false}
-var memory_shards := [Rect2(356, 494, 28, 28), Rect2(1256, 474, 28, 28), Rect2(1866, 414, 28, 28)]
+var memory_shards := [Rect2(356, 494, 28, 28), Rect2(1036, 274, 28, 28), Rect2(1446, 364, 28, 28)]
 var memory_shards_found := [false, false, false]
 var memory_lore := [
     "A FLORESTA LEMBRA DO PRIMEIRO GUARDIÃO.",
@@ -67,9 +67,10 @@ func _build_world() -> void:
 
     var platforms := [
         Vector3(370, 520, 180), Vector3(700, 455, 170),
-        Vector3(980, 535, 150), Vector3(1270, 500, 190),
-        Vector3(1580, 470, 180), Vector3(1880, 440, 180),
-        Vector3(2180, 520, 190)
+        Vector3(865, 355, 130), Vector3(980, 535, 150),
+        Vector3(1050, 300, 130), Vector3(1270, 500, 190),
+        Vector3(1460, 390, 140), Vector3(1580, 470, 180),
+        Vector3(1880, 440, 180), Vector3(2180, 520, 190)
     ]
     for platform_data in platforms:
         var platform := StaticBody2D.new()
@@ -532,6 +533,9 @@ func _draw() -> void:
     for i in range(58):
         var x := float(i) * 46.0
         draw_line(Vector2(x, FLOOR_Y), Vector2(x + 12, FLOOR_Y - 18 - float(i % 4) * 5), Color("526451"), 3.0)
+    for perch in [Vector2(370, 520), Vector2(1050, 300), Vector2(1460, 390)]:
+        draw_circle(Vector2(perch.x, perch.y - 18), 17.0, Color(0.52, 0.92, 0.78, 0.10))
+        draw_line(Vector2(perch.x - 28, perch.y - 12), Vector2(perch.x + 28, perch.y - 12), Color(0.55, 0.88, 0.72, 0.34), 2.0)
     for i in range(7):
         var plant_x := 155.0 + float(i) * 365.0
         var plant_height := 16.0 + float(i % 3) * 6.0
