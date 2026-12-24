@@ -7,6 +7,8 @@ var player: HollowPlayer
 var enemy: EchoStalker
 var fragment_taken := false
 var game_over := false
+var contact_cooldown := 0.0
+var fragment_counter: Label
 var message_label: Label
 var health_label: Label
 var objective_label: Label
@@ -85,8 +87,7 @@ func _build_hud() -> void:
     fragment_text.text = "ECO  0/1"
     fragment_text.add_theme_font_size_override("font_size", 20)
     layer.add_child(fragment_text)
-    fragment_text.name = "FragmentCounter"
-    objective_label.set_meta("fragment_label", fragment_text)
+    fragment_counter = fragment_text
 
 func _build_touch_controls() -> void:
     var layer := CanvasLayer.new()
@@ -139,11 +140,18 @@ func _on_player_defeated() -> void:
     game_over = true
     message_label.text = "VOCÊ CAIU  ·  REINICIE A CENA PARA TENTAR NOVAMENTE"
 
-func _process(_delta: float) -> void:
-    if game_over or fragment_taken or not is_instance_valid(player):
+func _process(delta: float) -> void:
+    contact_cooldown = maxf(0.0, contact_cooldown - delta)
+    if game_over or not is_instance_valid(player):
+        return
+    if enemy != null and enemy.alive and contact_cooldown <= 0.0 and player.global_position.distance_to(enemy.global_position) < 48.0:
+        player.take_damage()
+        contact_cooldown = 0.9
+    if fragment_taken:
         return
     if enemy != null and not enemy.alive and fragment_area.has_point(player.global_position):
         fragment_taken = true
+        fragment_counter.text = "ECO  1/1"
         objective_label.text = "ECO RECUPERADO — CAPÍTULO CONCLUÍDO"
         message_label.text = "O PRIMEIRO FRAGMENTO DESPERTOU"
 
