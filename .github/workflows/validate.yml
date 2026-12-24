@@ -58,4 +58,5 @@ jobs:
           test -s godot/scripts/player.gd
           test -s godot/scripts/enemy.gd
           test -s godot/scripts/forest_boss.gd
+          test -s godot/scripts/audio_director.gd
           test -s godot/tests/smoke_test.gd
