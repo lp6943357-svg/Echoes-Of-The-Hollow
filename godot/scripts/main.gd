@@ -32,9 +32,13 @@ var pause_panel: PanelContainer
 var fragment_area := Rect2(2440, 520, 54, 70)
 var healing_motes := [Rect2(850, 555, 30, 42), Rect2(1900, 555, 30, 42)]
 var motes_collected := {0: false, 1: false}
+var memory_shards := [Rect2(535, 385, 28, 38), Rect2(1115, 365, 28, 38), Rect2(1855, 350, 28, 38)]
+var memory_shards_found := [false, false, false]
+var memory_counter: Label
 
 func _ready() -> void:
     _load_checkpoint()
+    _load_memory_shards()
     _build_world()
     _build_hud()
     _spawn_characters()
@@ -209,6 +213,18 @@ func _build_hud() -> void:
     combo_label.add_theme_font_size_override("font_size", 18)
     combo_label.text = ""
     root.add_child(combo_label)
+
+    memory_counter = Label.new()
+    memory_counter.anchor_left = 1.0
+    memory_counter.anchor_right = 1.0
+    memory_counter.offset_left = -190
+    memory_counter.offset_right = -24
+    memory_counter.offset_top = 58
+    memory_counter.offset_bottom = 88
+    memory_counter.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+    memory_counter.text = "MEMÓRIA  0/3"
+    memory_counter.add_theme_font_size_override("font_size", 16)
+    root.add_child(memory_counter)
 
     fragment_counter = Label.new()
     fragment_counter.anchor_left = 1.0
@@ -389,6 +405,21 @@ func _on_player_defeated() -> void:
     game_over = false
     message_label.text = "A FLORESTA AINDA GUARDA SEUS ECOS"
 
+
+func _load_memory_shards() -> void:
+    var save := ConfigFile.new()
+    if save.load(SAVE_PATH) != OK:
+        return
+    for index in range(memory_shards_found.size()):
+        memory_shards_found[index] = bool(save.get_value("memories", "shard_" + str(index), false))
+
+func _save_memory_shards() -> void:
+    var save := ConfigFile.new()
+    save.load(SAVE_PATH)
+    for index in range(memory_shards_found.size()):
+        save.set_value("memories", "shard_" + str(index), memory_shards_found[index])
+    save.save(SAVE_PATH)
+
 func _load_checkpoint() -> void:
     var save := ConfigFile.new()
     if save.load(SAVE_PATH) == OK:
@@ -429,6 +460,16 @@ func _process(delta: float) -> void:
                     player.velocity.y = -175.0
                 contact_cooldown = 0.9
                 break
+    for shard_index in range(memory_shards.size()):
+        if memory_shards_found[shard_index]:
+            continue
+        if memory_shards[shard_index].has_point(player.global_position):
+            memory_shards_found[shard_index] = true
+            _save_memory_shards()
+            var found_count := memory_shards_found.count(true)
+            memory_counter.text = "MEMÓRIA  " + str(found_count) + "/3"
+            message_label.text = "LEMBRANÇA RECUPERADA  " + str(found_count) + "/3"
+            queue_redraw()
     for mote_index in range(healing_motes.size()):
         if motes_collected[mote_index]:
             continue
@@ -469,6 +510,14 @@ func _draw() -> void:
     draw_circle(Vector2(CHECKPOINT_X, 548), 6.0, Color("a7f3cf") if checkpoint_activated else Color("526b65"))
     for landmark_x in [850.0, 1680.0, 2350.0]:
         draw_circle(Vector2(landmark_x, 610), 5.0, Color(0.55, 0.82, 0.72, 0.25))
+    for shard_index in range(memory_shards.size()):
+        if memory_shards_found[shard_index]:
+            continue
+        var shard_center: Vector2 = memory_shards[shard_index].position + memory_shards[shard_index].size / 2.0
+        var shard_pulse := 0.78 + 0.22 * sin(Time.get_ticks_msec() / 210.0 + float(shard_index) * 1.7)
+        draw_circle(shard_center, 20.0 * shard_pulse, Color(0.58, 0.78, 1.0, 0.13))
+        draw_colored_polygon(PackedVector2Array([shard_center + Vector2(0, -15), shard_center + Vector2(10, 0), shard_center + Vector2(0, 15), shard_center + Vector2(-10, 0)]), Color("a9d9ff"))
+        draw_line(shard_center + Vector2(0, -9), shard_center + Vector2(0, 9), Color(0.9, 0.97, 1.0, 0.8), 2.0)
     for mote_index in range(healing_motes.size()):
         if motes_collected[mote_index]:
             continue
