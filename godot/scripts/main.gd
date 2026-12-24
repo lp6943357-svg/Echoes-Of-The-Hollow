@@ -12,6 +12,7 @@ var fragment_counter: Label
 var message_label: Label
 var health_label: Label
 var objective_label: Label
+var enemy_health_label: Label
 var restart_button: Button
 var fragment_area := Rect2(1030, 470, 54, 70)
 
@@ -74,6 +75,10 @@ func _build_hud() -> void:
     objective_label.text = "DERROTE A CRIATURA"
     objective_label.add_theme_font_size_override("font_size", 16)
     column.add_child(objective_label)
+    enemy_health_label = Label.new()
+    enemy_health_label.text = "CRIATURA  ♥ ♥ ♥"
+    enemy_health_label.add_theme_font_size_override("font_size", 16)
+    column.add_child(enemy_health_label)
 
     message_label = Label.new()
     message_label.position = Vector2(450, 28)
@@ -133,9 +138,11 @@ func _on_player_attack() -> void:
     if absf(enemy.global_position.x - player.global_position.x) <= reach and absf(enemy.global_position.y - player.global_position.y) < 100.0:
         if signf(enemy.global_position.x - player.global_position.x) == float(player.facing):
             enemy.receive_hit()
+        enemy_health_label.text = "CRIATURA  " + "♥ ".repeat(enemy.health) + "♡ ".repeat(3 - enemy.health)
 
 func _on_enemy_died() -> void:
     objective_label.text = "FRAGMENTO DISPONÍVEL — SIGA À DIREITA"
+    enemy_health_label.text = "CRIATURA DERROTADA"
 
 func _on_health_changed(current: int, maximum: int) -> void:
     health_label.text = "VIDA  " + "♥ ".repeat(current) + "♡ ".repeat(maximum - current)
