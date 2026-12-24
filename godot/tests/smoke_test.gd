@@ -33,6 +33,17 @@ func _run_checks() -> void:
     root.add_child(player)
     assert(player.is_in_group("player"), "Player must register in the player group")
     assert(player.health == player.MAX_HEALTH, "Player must start with full health")
+    assert(player.get_animation_state() == "fall", "Player should expose a falling state before ground contact")
+    player.dodge_time = 0.1
+    assert(player.get_animation_state() == "dodge", "Dodge must take visual priority over locomotion")
+    player.dodge_time = 0.0
+    player.attack_visual_time = 0.1
+    player.combo_step = 2
+    assert(player.get_animation_state() == "attack_2", "Combo strikes must select distinct attack animation states")
+    player.attack_visual_time = 0.0
+    player.hurt_reaction_time = 0.1
+    assert(player.get_animation_state() == "hurt", "Damage must trigger a dedicated hurt pose")
+    player.hurt_reaction_time = 0.0
     assert(_has_joypad_button("jump", JOY_BUTTON_A), "Controller A must trigger jump")
     assert(_has_joypad_button("attack", JOY_BUTTON_X), "Controller X must trigger attack")
     assert(_has_joypad_button("dodge", JOY_BUTTON_B), "Controller B must trigger dodge")
@@ -81,7 +92,15 @@ func _run_checks() -> void:
 
     var stalker := ENEMY_SCENE.instantiate() as EchoStalker
     root.add_child(stalker)
+    assert(stalker.get_animation_state() == "patrol", "Stalker should expose its idle patrol animation state")
+    stalker.attack_windup = 0.2
+    assert(stalker.get_animation_state() == "windup", "Stalker must expose its attack anticipation state")
+    stalker.attack_windup = 0.0
+    stalker.attack_lunge = 0.1
+    assert(stalker.get_animation_state() == "lunge", "Stalker must expose its attack launch state")
+    stalker.attack_lunge = 0.0
     stalker.receive_hit(2)
+    assert(stalker.get_animation_state() == "hurt", "Stalker damage must select a hurt animation state")
     assert(stalker.health == 1, "Combo-scaled damage must reduce a stalker by two health")
     stalker.restore_defeated()
     assert(not stalker.alive and stalker.health == 0, "Restoring a defeated sentry must clear its combat state")
@@ -99,6 +118,7 @@ func _run_checks() -> void:
     boss.receive_boss_hit(2)
     assert(boss.health == boss.PHASE_TWO_HEALTH, "Boss health should reach the phase transition threshold")
     boss._process(0.016)
+    assert(boss.visual_time > 0.0, "Forest Warden breathing and core animation clock must advance")
     boss.restore_defeated()
     assert(not boss.alive and boss.health == 0 and boss.activated, "Restoring a defeated boss must preserve its defeated state")
     assert(boss.phase_two, "Boss must enter its aggressive second phase at half health")

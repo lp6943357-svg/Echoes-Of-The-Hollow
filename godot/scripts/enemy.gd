@@ -77,6 +77,7 @@ func _process(delta: float) -> void:
 func restore_defeated() -> void:
     health = 0
     alive = false
+    death_fade = 0.0
     hit_flash = 0.0
     attack_cooldown = 0.0
     attack_windup = 0.0

@@ -124,6 +124,7 @@ func _physics_process(delta: float) -> void:
     if health <= 0:
         velocity = Vector2.ZERO
         move_and_slide()
+        queue_redraw()
         return
     attack_cooldown = maxf(0.0, attack_cooldown - delta)
     attack_buffer_time = maxf(0.0, attack_buffer_time - delta)
