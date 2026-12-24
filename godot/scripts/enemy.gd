@@ -68,10 +68,10 @@ func _process(delta: float) -> void:
     global_position.x += knockback_velocity * delta
     queue_redraw()
 
-func receive_hit() -> void:
+func receive_hit(amount: int = 1) -> void:
     if not alive:
         return
-    health -= 1
+    health = maxi(0, health - amount)
     hit_flash = 0.16
     knockback_velocity = -facing * 150.0
     attack_windup = 0.0
