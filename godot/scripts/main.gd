@@ -314,7 +314,7 @@ func _process(delta: float) -> void:
         return
     if contact_cooldown <= 0.0:
         for target in [enemy, enemy_guardian]:
-            if is_instance_valid(target) and target.alive and player.global_position.distance_to(target.global_position) < 48.0:
+            if is_instance_valid(target) and target.alive and target.attack_lunge > 0.0 and player.global_position.distance_to(target.global_position) < 58.0:
                 player.take_damage()
                 contact_cooldown = 0.9
                 break
