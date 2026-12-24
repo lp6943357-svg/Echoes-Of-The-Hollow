@@ -77,6 +77,7 @@ func _configure_inputs() -> void:
             InputMap.action_add_event(action, event)
 
 func _physics_process(delta: float) -> void:
+    _update_camera_shake(delta)
     if health <= 0:
         velocity = Vector2.ZERO
         move_and_slide()
@@ -87,7 +88,6 @@ func _physics_process(delta: float) -> void:
     if combo_chain_time <= 0.0 and attack_cooldown <= 0.0:
         combo_step = 0
     invulnerability = maxf(0.0, invulnerability - delta)
-    _update_camera_shake(delta)
     dodge_time = maxf(0.0, dodge_time - delta)
     dodge_cooldown = maxf(0.0, dodge_cooldown - delta)
     jump_buffer_time = maxf(0.0, jump_buffer_time - delta)
