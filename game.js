@@ -88,9 +88,12 @@
       const face = this.add.ellipse(0, -23, 19, 15, 0x080f10);
       const eyeL = this.add.ellipse(-5, -24, 4, 7, 0xa5efd0);
       const eyeR = this.add.ellipse(5, -24, 4, 7, 0xa5efd0);
+      const legL = this.add.rectangle(-7, 15, 8, 18, 0x263832).setStrokeStyle(1, 0x718b78);
+      const legR = this.add.rectangle(7, 15, 8, 18, 0x263832).setStrokeStyle(1, 0x718b78);
+      const arm = this.add.rectangle(15, -4, 8, 19, 0x40564b).setAngle(-22);
       const blade = this.add.rectangle(22, 0, 28, 4, 0xc4d4c5).setAngle(-25).setOrigin(0, 0.5);
-      hero.add([shadow, cloak, body, hood, face, eyeL, eyeR, blade]);
-      hero.parts = { shadow, cloak, body, hood, eyeL, eyeR, blade };
+      hero.add([shadow, cloak, legL, legR, body, hood, face, eyeL, eyeR, arm, blade]);
+      hero.parts = { shadow, cloak, legL, legR, body, hood, eyeL, eyeR, arm, blade };
       this.physics.add.existing(hero);
       hero.body.setSize(25, 50).setOffset(-12, -25).setCollideWorldBounds(true);
       return hero;
@@ -181,6 +184,7 @@
       this.dodgeTimer = Math.max(0, this.dodgeTimer - delta);
       this.invulnerable = Math.max(0, this.invulnerable - delta);
       this.player.setAlpha(this.invulnerable > 0 && Math.floor(time / 70) % 2 ? 0.42 : 1);
+      this.animateHero(time, Math.abs(body.velocity.x) > 24, body.velocity.y);
 
       if ((Phaser.Input.Keyboard.JustDown(this.keys.J) || held.attack) && time - this.lastAttack > 390) {
         this.lastAttack = time;
@@ -204,6 +208,27 @@
       });
     }
 
+    animateHero(time, moving, verticalVelocity) {
+      const p = this.player.parts;
+      const phase = time / (moving ? 72 : 520);
+      const stride = moving ? Math.sin(phase) : 0;
+      const airborne = Math.abs(verticalVelocity) > 35;
+      p.legL.rotation = airborne ? -0.35 : stride * 0.48;
+      p.legR.rotation = airborne ? 0.35 : -stride * 0.48;
+      p.arm.rotation = moving ? -0.22 + stride * 0.12 : -0.12;
+      p.cloak.rotation = moving ? Math.sin(phase) * 0.045 : Math.sin(time / 650) * 0.025;
+      p.body.scaleY = 1 + Math.sin(time / 430) * 0.018;
+      p.hood.y = -25 + Math.sin(time / 430) * 1.1;
+      p.eyeL.alpha = 0.82 + Math.sin(time / 380) * 0.18;
+      p.eyeR.alpha = p.eyeL.alpha;
+      p.shadow.scaleX = airborne ? 0.78 : 1;
+      p.shadow.alpha = airborne ? 0.32 : 0.58;
+      if (this.enemy?.active) {
+        const breath = 1 + Math.sin(time / 290) * 0.025;
+        this.enemy.setScale(this.enemy.scaleX < 0 ? -breath : breath, breath);
+      }
+    }
+
     attack() {
       const enemy = this.enemy;
       if (!enemy?.active) return;
@@ -216,6 +241,7 @@
       enemy.setAlpha(0.48);
       this.time.delayedCall(110, () => { if (enemy.active) enemy.setAlpha(1); });
       enemy.body.setVelocity(direction * 210, -95);
+      this.cameras.main.shake(75, 0.0025);
       this.player.parts.blade.setAngle(direction > 0 ? 28 : 152);
       this.time.delayedCall(130, () => {
         if (this.player?.active) this.player.parts.blade.setAngle(direction > 0 ? -25 : 205);
@@ -235,6 +261,7 @@
       if (now < this.enemy.nextContact) return;
       this.enemy.nextContact = now + 850;
       this.hp = Math.max(0, this.hp - 1);
+      this.cameras.main.shake(130, 0.004);
       this.invulnerable = 950;
       this.player.body.setVelocityY(-220);
       this.player.body.setVelocityX(this.player.x < this.enemy.x ? -230 : 230);
