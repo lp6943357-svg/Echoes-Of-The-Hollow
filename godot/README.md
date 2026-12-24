@@ -1,0 +1,22 @@
+# ECHOES OF THE HOLLOW — Godot Android
+
+Este é o início da versão nativa em **Godot 4**, com orientação horizontal (landscape) e renderizador Compatibility para ampliar a cobertura de aparelhos Android.
+
+## Abrir o projeto
+1. Instale Godot 4.4 ou superior.
+2. No Project Manager, escolha **Import**.
+3. Selecione a pasta `godot/` deste repositório e abra `project.godot`.
+4. Pressione F6/F5 para executar a cena principal.
+
+## Controles
+- Teclado: A/D ou setas para mover; Espaço/W para pular; J para atacar; Shift para esquivar.
+- Tela touch: botões na parte inferior da tela para mover, pular, atacar e esquivar.
+
+## Estado atual
+Vertical slice inicial em construção: cenário de teste, protagonista, movimentação, pulo, esquiva, ataque, inimigo com três pontos de vida, HUD e controles touch. Arte e efeitos são provisórios. Ainda não é um APK de distribuição nem uma versão final testada em aparelhos.
+
+## Exportação Android
+Configure o Android SDK e o Java/JDK nas Editor Settings do Godot. Para publicar na Google Play, será necessário gerar um AAB assinado com uma chave de release. Nunca envie keystores ou senhas ao GitHub.
+
+## Protótipo anterior
+Os arquivos Phaser na raiz foram preservados como referência histórica enquanto a versão Godot é desenvolvida.
