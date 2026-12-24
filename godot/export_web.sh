@@ -20,6 +20,8 @@ if [ ! -f "$TEMPLATE_DIR/web_nothreads_release.zip" ]; then
   cp "$GODOT_DIR/templates/templates/web_nothreads_debug.zip" "$TEMPLATE_DIR/web_nothreads_debug.zip"
 fi
 
+# Import assets and scripts before running the same gameplay regression suite as CI.
 "$GODOT_DIR/godot" --headless --editor --path . --quit
+"$GODOT_DIR/godot" --headless --path . --script res://tests/smoke_test.gd
 "$GODOT_DIR/godot" --headless --path . --export-release "Web" build/web/index.html
 test -s build/web/index.html
