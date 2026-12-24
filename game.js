@@ -43,11 +43,13 @@
       this.cameras.main.setBounds(0, 0, WORLD_WIDTH, HEIGHT);
       this.createForest();
       this.createRoomPassages();
+      this.createConnectedRooms();
 
       this.ground = this.add.rectangle(WORLD_WIDTH / 2, 520, WORLD_WIDTH, 70, 0x172321);
       this.physics.add.existing(this.ground, true);
       this.player = this.createHero(145, 420);
       this.physics.add.collider(this.player, this.ground);
+      this.roomPlatforms.forEach(platform => this.physics.add.collider(this.player, platform));
 
       this.enemy = this.createEnemy(720, 430);
       this.physics.add.collider(this.enemy, this.ground);
@@ -315,6 +317,65 @@
       this.areaToast.add([plate, this.areaTitle, this.areaSubtitle]);
     }
 
+    createConnectedRooms() {
+      // Três câmaras contínuas: cada passagem leva a um espaço com leitura visual e altura próprias.
+      const g = this.add.graphics().setDepth(0);
+      g.fillStyle(0x263d32, 0.18);
+      g.fillRect(760, 0, 710, 500);
+      g.fillStyle(0x514a36, 0.17);
+      g.fillRect(1470, 0, 730, 500);
+
+      // Clareira: raízes arqueadas e vegetação baixa.
+      for (let i = 0; i < 7; i++) {
+        const x = 820 + i * 92;
+        g.lineStyle(8, 0x405b43, 0.42);
+        g.beginPath();
+        g.arc(x, 470, 38 + (i % 3) * 9, Math.PI * 1.08, Math.PI * 1.92, false);
+        g.strokePath();
+        g.fillStyle(0x91b47d, 0.16);
+        g.fillEllipse(x + 22, 454, 24, 8);
+      }
+
+      // Altar: pilares quebrados e cristais que iluminam o caminho.
+      for (let i = 0; i < 5; i++) {
+        const x = 1530 + i * 145;
+        const height = 95 + (i % 3) * 27;
+        g.fillStyle(0x393b32, 0.82);
+        g.fillRoundedRect(x, 500 - height, 24, height, 5);
+        g.fillStyle(0x8f9b75, 0.32);
+        g.fillRect(x + 5, 500 - height + 12, 3, height - 20);
+        g.fillStyle(0xb5d8bd, 0.22);
+        g.fillTriangle(x + 12, 500 - height - 24, x + 2, 500 - height + 2, x + 22, 500 - height + 2);
+      }
+
+      this.roomPlatforms = [];
+      const platformSpecs = [
+        { x: 1110, y: 405, width: 150, color: 0x34483b },
+        { x: 1285, y: 345, width: 118, color: 0x3b4b3d },
+        { x: 1785, y: 410, width: 142, color: 0x494536 }
+      ];
+      platformSpecs.forEach(spec => {
+        const platform = this.add.rectangle(spec.x, spec.y, spec.width, 18, spec.color)
+          .setStrokeStyle(2, 0x87947b, 0.58).setDepth(3);
+        this.physics.add.existing(platform, true);
+        this.roomPlatforms.push(platform);
+        const moss = this.add.rectangle(spec.x, spec.y - 10, spec.width - 12, 3, 0x9bb58a, 0.5).setDepth(3);
+        this.tweens.add({ targets: moss, alpha: 0.22, duration: 1700 + (spec.x % 4) * 120, yoyo: true, repeat: -1 });
+      });
+
+      // Pequenos marcos de navegação deixam clara a continuidade entre as salas.
+      [760, 1470].forEach((x, i) => {
+        const marker = this.add.graphics().setDepth(2);
+        marker.lineStyle(2, i === 0 ? 0x9fc69d : 0xc4b184, 0.32);
+        marker.beginPath();
+        marker.moveTo(x, 70);
+        marker.lineTo(x, 485);
+        marker.strokePath();
+        marker.fillStyle(i === 0 ? 0x9fc69d : 0xc4b184, 0.12);
+        marker.fillCircle(x, 88, 18);
+      });
+    }
+
     updateRoomPassage() {
       const next = this.roomPassages.find(p => !p.entered && this.player.x >= p.x);
       if (!next) return;
@@ -325,7 +386,11 @@
       this.areaToast.setAlpha(0);
       this.tweens.killTweensOf(this.areaToast);
       this.tweens.add({ targets: this.areaToast, alpha: 1, duration: 380, yoyo: true, hold: 1450, ease: "Sine.easeInOut" });
-      if (!this.reducedMotion) this.cameras.main.flash(180, 115, 150, 126, false);
+      if (!this.reducedMotion) {
+        this.cameras.main.flash(240, this.areaIndex === 1 ? 132 : 170, this.areaIndex === 1 ? 174 : 157, this.areaIndex === 1 ? 135 : 112, false);
+        this.cameras.main.shake(110, 0.0012);
+      }
+      this.showObjective(this.areaIndex === 1 ? "CLAREIRA DAS RAÍZES — EXPLORE AS ALTURAS" : "ALTAR ESQUECIDO — SIGA OS ECOS");
     }
 
     spawnDodgeTrail() {
