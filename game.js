@@ -19,6 +19,8 @@
       this.lastGrounded = false;
       this.areaIndex = 0;
       this.lastAttack = -1000;
+      this.comboStep = 0;
+      this.comboExpires = 0;
       this.gameState = "ready";
     }
 
@@ -35,6 +37,8 @@
       this.jumpQueued = false;
       this.dodgeQueued = false;
       this.lastAttack = -1000;
+      this.comboStep = 0;
+      this.comboExpires = 0;
       this.gameState = "ready";
       this.reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
       held.left = held.right = held.attack = held.jump = false;
@@ -137,6 +141,11 @@
       enemy.body.setSize(38, 28).setOffset(-19, -5).setCollideWorldBounds(true);
       enemy.hp = 3;
       enemy.nextContact = 0;
+      enemy.aiState = "stalk";
+      enemy.aiTimer = 0;
+      enemy.attackDirection = -1;
+      enemy.warning = this.add.ellipse(x, y + 5, 76, 38, 0xd58b72, 0.08)
+        .setStrokeStyle(2, 0xe7a17d, 0.72).setDepth(5).setAlpha(0);
       enemy.healthPips = [-10, 0, 10].map(offset => {
         const pip = this.add.circle(offset, -29, 3, 0xd9c7a5).setStrokeStyle(1, 0x241d1b);
         enemy.add(pip);
@@ -247,12 +256,51 @@
       }
 
       if (this.enemy?.active) {
-        const dx = this.player.x - this.enemy.x;
-        if (Math.abs(dx) < 260) {
-          this.enemy.body.setVelocityX(Math.sign(dx) * 48);
-          this.enemy.setScale(dx < 0 ? -1 : 1, 1);
-        } else {
-          this.enemy.body.setVelocityX(0);
+        const enemy = this.enemy;
+        const dx = this.player.x - enemy.x;
+        const distance = Math.abs(dx);
+        const direction = Math.sign(dx) || enemy.attackDirection;
+        enemy.attackDirection = direction;
+        enemy.warning.setPosition(enemy.x, enemy.y + 5);
+        enemy.setScale(direction < 0 ? -1 : 1, 1);
+
+        if (enemy.aiState === "stalk") {
+          if (distance < 330) {
+            enemy.body.setVelocityX(direction * (distance > 125 ? 62 : 0));
+            if (distance <= 142) {
+              enemy.aiState = "telegraph";
+              enemy.aiTimer = 520;
+              enemy.body.setVelocityX(0);
+              enemy.warning.setAlpha(0.9);
+              if (!this.reducedMotion) {
+                this.tweens.add({ targets: enemy.warning, scaleX: 1.22, scaleY: 0.78, alpha: 0.42, duration: 250, yoyo: true, repeat: 1 });
+              }
+            }
+          } else {
+            enemy.body.setVelocityX(0);
+          }
+        } else if (enemy.aiState === "telegraph") {
+          enemy.aiTimer -= delta;
+          enemy.body.setVelocityX(0);
+          if (enemy.aiTimer <= 0) {
+            enemy.aiState = "lunge";
+            enemy.aiTimer = 230;
+            enemy.warning.setAlpha(0);
+            enemy.body.setVelocityX(enemy.attackDirection * 345);
+            enemy.body.setVelocityY(-35);
+          }
+        } else if (enemy.aiState === "lunge") {
+          enemy.aiTimer -= delta;
+          enemy.body.setVelocityX(enemy.attackDirection * 345);
+          if (enemy.aiTimer <= 0) {
+            enemy.aiState = "recover";
+            enemy.aiTimer = 720;
+            enemy.body.setVelocityX(0);
+          }
+        } else if (enemy.aiState === "recover") {
+          enemy.aiTimer -= delta;
+          enemy.body.setVelocityX(Phaser.Math.MoveTowards(enemy.body.velocity.x, 0, 900 * delta / 1000));
+          if (enemy.aiTimer <= 0) enemy.aiState = "stalk";
         }
       }
 
@@ -412,6 +460,9 @@
       if (Math.abs(dx) > 92 || dy > 66 || Math.sign(dx) !== direction) return;
 
       enemy.hp -= 1;
+      enemy.aiState = "recover";
+      enemy.aiTimer = 540;
+      enemy.warning.setAlpha(0);
       enemy.healthPips[enemy.hp]?.setFillStyle(0x382c2a).setAlpha(0.35);
       enemy.setAlpha(0.48);
       this.time.delayedCall(110, () => { if (enemy.active) enemy.setAlpha(1); });
@@ -432,6 +483,7 @@
       });
 
       if (enemy.hp <= 0) {
+        enemy.warning.destroy();
         enemy.destroy();
         this.enemy = null;
         if (this.memory?.body) this.memory.body.enable = true;
@@ -442,8 +494,11 @@
     onEnemyContact() {
       if (!this.enemy?.active || this.invulnerable > 0 || this.gameState !== "playing") return;
       const now = this.time.now;
-      if (now < this.enemy.nextContact) return;
+      if (this.enemy.aiState !== "lunge" || now < this.enemy.nextContact) return;
       this.enemy.nextContact = now + 850;
+      this.enemy.aiState = "recover";
+      this.enemy.aiTimer = 720;
+      this.enemy.warning.setAlpha(0);
       this.hp = Math.max(0, this.hp - 1);
       if (!this.reducedMotion) this.cameras.main.shake(130, 0.004);
       this.invulnerable = 950;
