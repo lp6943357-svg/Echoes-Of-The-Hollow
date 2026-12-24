@@ -48,7 +48,7 @@
       this.input.keyboard.removeAllListeners("keydown-R");
       this.input.keyboard.on("keydown-R", () => this.restartRun());
 
-      this.cameras.main.startFollow(this.player, true, 0.08, 0.08);
+      this.cameras.main.startFollow(this.player, true, this.reducedMotion ? 1 : 0.08, this.reducedMotion ? 1 : 0.08);
       this.cameras.main.setDeadzone(220, 90);
       this.createMotes();
       this.updateHud();
@@ -224,6 +224,7 @@
     }
 
     animateHero(time, moving, verticalVelocity) {
+      if (this.reducedMotion) return;
       const p = this.player.parts;
       const phase = time / (moving ? 72 : 520);
       const stride = moving ? Math.sin(phase) : 0;
