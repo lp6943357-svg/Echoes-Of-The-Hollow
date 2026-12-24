@@ -27,6 +27,13 @@
       this.memories = 0;
       this.invulnerable = 0;
       this.dodgeTimer = 0;
+      this.dodgeCooldown = 0;
+      this.dodgeDirection = 1;
+      this.jumpBuffer = 0;
+      this.coyoteTimer = 0;
+      this.areaIndex = 0;
+      this.jumpQueued = false;
+      this.dodgeQueued = false;
       this.lastAttack = -1000;
       this.gameState = "ready";
       this.reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
@@ -212,7 +219,6 @@
         body.setVelocityY(-455);
         this.jumpBuffer = 0;
         this.coyoteTimer = 0;
-        this.player.setScale(this.player.scaleX, 0.92);
       }
       const jumpHeld = this.cursors.up.isDown || this.keys.W.isDown || this.keys.SPACE.isDown || held.jump;
       if (!jumpHeld && body.velocity.y < -185) body.setVelocityY(-185);
