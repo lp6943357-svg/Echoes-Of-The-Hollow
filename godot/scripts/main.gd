@@ -13,6 +13,9 @@ var enemy: EchoStalker
 var enemy_guardian: EchoStalker
 var forest_boss: ForestWarden
 var fragment_taken := false
+var saved_enemy_defeated := false
+var saved_guardian_defeated := false
+var saved_boss_defeated := false
 var checkpoint_position := Vector2(120, 570)
 var checkpoint_activated := false
 var game_over := false
@@ -46,6 +49,7 @@ func _ready() -> void:
     process_mode = Node.PROCESS_MODE_ALWAYS
     _load_checkpoint()
     _load_memory_shards()
+    _load_combat_progress()
     _build_world()
     _build_hud()
     checkpoint_label.text = "MARCO  ATIVADO" if checkpoint_activated else "MARCO  NÃO ATIVADO"
@@ -169,6 +173,28 @@ func _spawn_characters() -> void:
     forest_boss.position = Vector2(2310, 590)
     forest_boss.died.connect(_on_boss_died)
     add_child(forest_boss)
+
+    # Restore defeated encounters so leaving the game never resets chapter combat.
+    if saved_enemy_defeated:
+        enemy.health = 0
+        enemy.alive = false
+    if saved_guardian_defeated:
+        enemy_guardian.health = 0
+        enemy_guardian.alive = false
+    if saved_enemy_defeated and saved_guardian_defeated:
+        forest_boss.activated = true
+    if saved_boss_defeated:
+        forest_boss.activated = true
+        forest_boss.health = 0
+        forest_boss.alive = false
+    _update_enemy_hud()
+    if saved_boss_defeated:
+        objective_label.text = "GUARDIÃO DERROTADO — RECUPERE O FRAGMENTO"
+        message_label.text = "O CORAÇÃO DA FLORESTA SILENCIOU"
+    elif saved_enemy_defeated and saved_guardian_defeated:
+        objective_label.text = "O GUARDIÃO DESPERTOU — PREPARE-SE"
+    elif saved_enemy_defeated or saved_guardian_defeated:
+        objective_label.text = "UM VIGIA CAIU — RESTA OUTRO"
 
 func _build_hud() -> void:
     var layer := CanvasLayer.new()
@@ -415,6 +441,9 @@ func _update_enemy_hud() -> void:
     boss_health_label.text = "GUARDIÃO  " + ("♥ ".repeat(forest_boss.health) + "♡ ".repeat(forest_boss.MAX_HEALTH - forest_boss.health) if forest_boss.alive else "DERROTADO")
 
 func _on_enemy_died() -> void:
+    saved_enemy_defeated = not enemy.alive
+    saved_guardian_defeated = not enemy_guardian.alive
+    _save_combat_progress()
     _update_enemy_hud()
     if not enemy.alive and not enemy_guardian.alive:
         forest_boss.activate()
@@ -427,6 +456,8 @@ func _all_enemies_defeated() -> bool:
     return is_instance_valid(enemy) and is_instance_valid(enemy_guardian) and is_instance_valid(forest_boss) and not enemy.alive and not enemy_guardian.alive and not forest_boss.alive
 
 func _on_boss_died() -> void:
+    saved_boss_defeated = true
+    _save_combat_progress()
     _update_enemy_hud()
     objective_label.text = "GUARDIÃO DERROTADO — RECUPERE O FRAGMENTO"
     message_label.text = "O CORAÇÃO DA FLORESTA SILENCIOU"
@@ -446,6 +477,22 @@ func _on_player_defeated() -> void:
     game_over = false
     message_label.text = "A FLORESTA AINDA GUARDA SEUS ECOS"
 
+
+func _load_combat_progress() -> void:
+    var save := ConfigFile.new()
+    if save.load(SAVE_PATH) != OK:
+        return
+    saved_enemy_defeated = bool(save.get_value("combat", "first_sentry_defeated", false))
+    saved_guardian_defeated = bool(save.get_value("combat", "second_sentry_defeated", false))
+    saved_boss_defeated = bool(save.get_value("combat", "forest_warden_defeated", false))
+
+func _save_combat_progress() -> void:
+    var save := ConfigFile.new()
+    save.load(SAVE_PATH)
+    save.set_value("combat", "first_sentry_defeated", saved_enemy_defeated)
+    save.set_value("combat", "second_sentry_defeated", saved_guardian_defeated)
+    save.set_value("combat", "forest_warden_defeated", saved_boss_defeated)
+    save.save(SAVE_PATH)
 
 func _load_memory_shards() -> void:
     var save := ConfigFile.new()
