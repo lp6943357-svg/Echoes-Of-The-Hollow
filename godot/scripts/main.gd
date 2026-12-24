@@ -354,6 +354,32 @@ func _add_touch_button(root: Control, caption: String, horizontal_anchor: float,
     elif action == "dodge":
         button.pressed.connect(player.request_dodge)
 
+func _resolve_lunge_contact(target: Node2D) -> bool:
+    if contact_cooldown > 0.0 or not is_instance_valid(target):
+        return false
+    if not target.alive or target.attack_lunge <= 0.0:
+        return false
+    if player.global_position.distance_to(target.global_position) >= 58.0:
+        return false
+
+    if player.dodge_time > 0.0:
+        player.combo_chain_time = maxf(player.combo_chain_time, 0.58)
+        player.attack_cooldown = minf(player.attack_cooldown, 0.12)
+        combo_display_time = 0.85
+        combo_label.text = "ESQUIVA PERFEITA"
+        message_label.text = "O INIMIGO FICOU EXPOSTO — ATAQUE!"
+        contact_cooldown = 0.55
+        return true
+
+    var previous_health := player.health
+    player.take_damage()
+    if player.health < previous_health:
+        player.velocity.x = signf(player.global_position.x - target.global_position.x) * 260.0
+        player.velocity.y = -175.0
+    contact_cooldown = 0.9
+    return true
+
+
 func _on_viewport_resized() -> void:
     queue_redraw()
 
@@ -463,13 +489,7 @@ func _process(delta: float) -> void:
         return
     if contact_cooldown <= 0.0:
         for target in [enemy, enemy_guardian, forest_boss]:
-            if is_instance_valid(target) and target.alive and target.attack_lunge > 0.0 and player.global_position.distance_to(target.global_position) < 58.0:
-                var previous_health := player.health
-                player.take_damage()
-                if player.health < previous_health:
-                    player.velocity.x = signf(player.global_position.x - target.global_position.x) * 260.0
-                    player.velocity.y = -175.0
-                contact_cooldown = 0.9
+            if _resolve_lunge_contact(target):
                 break
     if contact_cooldown <= 0.0:
         for thorn_zone in thorn_zones:

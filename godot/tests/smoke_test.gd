@@ -68,6 +68,25 @@ func _run_checks() -> void:
     main_scene.memory_shards_found[0] = false
     main_scene._load_memory_shards()
     assert(main_scene.memory_shards_found[0], "Collected memory shards must persist in the local save")
+    main_scene.player.global_position = main_scene.enemy.global_position + Vector2(-35, 0)
+    main_scene.player.facing = 1
+    main_scene.player.dodge_time = 0.12
+    main_scene.player.invulnerability = 0.25
+    main_scene.enemy.attack_lunge = 0.18
+    main_scene.contact_cooldown = 0.0
+    var health_before_dodge := main_scene.player.health
+    assert(main_scene._resolve_lunge_contact(main_scene.enemy), "A close enemy lunge during dodge must be recognized")
+    assert(main_scene.player.health == health_before_dodge, "A perfectly timed dodge must avoid damage")
+    assert(main_scene.player.combo_chain_time >= 0.58, "A perfect dodge must extend the counterattack combo window")
+    assert(main_scene.player.attack_cooldown <= 0.12, "A perfect dodge must accelerate the next counterattack")
+    assert(main_scene.combo_label.text == "ESQUIVA PERFEITA", "A perfect dodge must show clear combat feedback")
+    main_scene.contact_cooldown = 0.0
+    main_scene.player.dodge_time = 0.0
+    main_scene.enemy.attack_lunge = 0.18
+    main_scene.player.global_position = main_scene.enemy.global_position + Vector2(-35, 0)
+    var health_before_hit := main_scene.player.health
+    assert(main_scene._resolve_lunge_contact(main_scene.enemy), "A close lunge outside dodge must connect")
+    assert(main_scene.player.health == health_before_hit - 1, "A missed dodge must still take damage")
     main_scene._activate_checkpoint()
     assert(main_scene.checkpoint_label.text == "MARCO  ATIVADO", "Checkpoint activation must update the HUD")
     main_scene.memory_shards_found[0] = false

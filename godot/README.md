@@ -15,6 +15,7 @@ Este é o início da versão nativa em **Godot 4**, com orientação horizontal 
 - A câmera lateral acompanha o protagonista com suavização e limites do mundo; o personagem fica enquadrado abaixo do centro para enxergar melhor o caminho.
 - A Floresta dos Ecos usa três camadas de parallax (montanhas distantes, árvores próximas e névoa), vegetação luminosa, plataformas secretas marcadas por brilho sutil e um altar de pedra no checkpoint.
 - Esquivar produz um rastro luminoso; golpes inimigos que acertam causam recuo físico no protagonista.
+- Uma esquiva no instante do bote cria uma janela de contra-ataque: mantém o combo ativo, reduz o tempo até o próximo golpe e exibe “ESQUIVA PERFEITA”.
 - Três trechos de espinhos no chão causam dano e empurram o protagonista; salte sobre eles.
 - Ecos curativos opcionais aparecem pelo caminho; recolha-os para recuperar um ponto de vida.
 - Duas plataformas elevadas formam uma rota secreta opcional acima do caminho principal. Explore os desvios para encontrar os fragmentos de memória; cada um revela uma frase da história, atualiza o HUD e permanece coletado no salvamento local entre sessões.
@@ -57,4 +58,4 @@ Os arquivos Phaser na raiz foram preservados como referência histórica enquant
 
 ## Verificação automatizada
 
-O workflow do GitHub Actions importa o projeto com Godot 4.5.1, executa a cena principal sem interface e roda testes de fumaça para movimento, câmera, esquiva, combo de três golpes, dano escalável, transição de fase do Guardião, parallax, coleta de memórias e persistência do checkpoint.
+O workflow do GitHub Actions importa o projeto com Godot 4.5.1, executa a cena principal sem interface e roda testes de fumaça para movimento, câmera, esquiva, combo de três golpes, dano escalável, transição de fase do Guardião, parallax, coleta de memórias, persistência do checkpoint e esquiva perfeita com janela de contra-ataque.
