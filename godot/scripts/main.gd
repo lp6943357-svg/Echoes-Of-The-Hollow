@@ -257,10 +257,11 @@ func _add_touch_button(root: Control, caption: String, horizontal_anchor: float,
 func _on_viewport_resized() -> void:
     queue_redraw()
 
-func _on_player_attack() -> void:
+func _on_player_attack(combo_step: int) -> void:
     if game_over:
         return
-    var reach := 100.0
+    var reach := 135.0 if combo_step == 3 else 100.0
+    var damage := 2 if combo_step == 3 else 1
     for target in [enemy, enemy_guardian, forest_boss]:
         if not is_instance_valid(target) or not target.alive:
             continue
@@ -268,7 +269,7 @@ func _on_player_attack() -> void:
             continue
         if absf(target.global_position.x - player.global_position.x) <= reach and absf(target.global_position.y - player.global_position.y) < 100.0:
             if signf(target.global_position.x - player.global_position.x) == float(player.facing):
-                target.receive_hit()
+                target.receive_hit(damage)
     _update_enemy_hud()
 
 func _update_enemy_hud() -> void:
