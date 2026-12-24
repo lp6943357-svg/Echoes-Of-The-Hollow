@@ -39,6 +39,8 @@ jobs:
         run: godot --headless --editor --path godot --quit
       - name: Smoke-test main scene headlessly
         run: godot --headless --path godot --quit-after 3
+      - name: Run gameplay smoke tests
+        run: godot --headless --path godot --script res://tests/smoke_test.gd
       - name: Verify Android project structure
         run: |
           test -s godot/project.godot
@@ -50,3 +52,4 @@ jobs:
           test -s godot/scripts/player.gd
           test -s godot/scripts/enemy.gd
           test -s godot/scripts/forest_boss.gd
+          test -s godot/tests/smoke_test.gd
