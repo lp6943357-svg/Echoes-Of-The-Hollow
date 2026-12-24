@@ -49,6 +49,9 @@ var memory_lore := [
     "QUANDO O ÚLTIMO SINO SILENCIAR, O CAMINHO SE ABRIRÁ."
 ]
 var memory_counter: Label
+var ambient_time := 0.0
+var ambient_mist: Array[Polygon2D] = []
+var ambient_mist_origins: Array[Vector2] = []
 var thorn_zones: Array[Rect2] = [Rect2(590, 610, 90, 42), Rect2(1190, 610, 90, 42), Rect2(1710, 610, 90, 42)]
 
 func _ready() -> void:
@@ -123,13 +126,16 @@ func _build_parallax() -> void:
     for index in range(12):
         var mist := Polygon2D.new()
         var x := float(index) * 245.0
+        mist.position = Vector2(x, 0.0)
         mist.polygon = PackedVector2Array([
-            Vector2(x, 580), Vector2(x + 80, 548),
-            Vector2(x + 205, 556), Vector2(x + 245, 586),
-            Vector2(x + 170, 608), Vector2(x + 52, 600)
+            Vector2(0, 580), Vector2(80, 548),
+            Vector2(205, 556), Vector2(245, 586),
+            Vector2(170, 608), Vector2(52, 600)
         ])
         mist.color = Color(0.52, 0.82, 0.72, 0.075)
         mist_layer.add_child(mist)
+        ambient_mist.append(mist)
+        ambient_mist_origins.append(mist.position)
 func _spawn_characters() -> void:
     player = PLAYER_SCENE.instantiate() as HollowPlayer
     player.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -611,7 +617,19 @@ func _activate_checkpoint() -> void:
     message_label.text = "MARCO DE MEMÓRIA DESBLOQUEADO"
     queue_redraw()
 
+func _animate_forest(delta: float) -> void:
+    ambient_time += delta
+    for index in range(ambient_mist.size()):
+        var mist: Polygon2D = ambient_mist[index]
+        var origin: Vector2 = ambient_mist_origins[index]
+        var phase := float(index) * 0.73
+        mist.position = origin + Vector2(
+            sin(ambient_time * 0.22 + phase) * 34.0,
+            cos(ambient_time * 0.31 + phase) * 4.5
+        )
+
 func _process(delta: float) -> void:
+    _animate_forest(delta)
     if Input.is_action_just_pressed("pause_game"):
         _toggle_pause()
         return
@@ -689,8 +707,9 @@ func _process(delta: float) -> void:
 func _draw() -> void:
     draw_rect(Rect2(0, 0, WORLD_WIDTH, 720), Color("0b1519"))
     for i in range(34):
-        var x := float(i) * 79.0 + float((i * 37) % 29)
-        var y := 110.0 + float((i * 53) % 280)
+        var ambient_seconds := float(Time.get_ticks_msec()) / 1000.0
+        var x := float(i) * 79.0 + float((i * 37) % 29) + sin(ambient_seconds * 0.42 + float(i)) * 8.0
+        var y := 110.0 + float((i * 53) % 280) + cos(ambient_seconds * 0.35 + float(i) * 1.7) * 5.0
         var twinkle := 0.25 + 0.25 * sin(Time.get_ticks_msec() / 470.0 + float(i))
         draw_circle(Vector2(x, y), 1.5 if i % 4 else 2.2, Color(0.65, 0.88, 0.76, twinkle))
     draw_rect(Rect2(0, FLOOR_Y, WORLD_WIDTH, 70), Color("202b2b"))
@@ -712,8 +731,9 @@ func _draw() -> void:
     for i in range(7):
         var plant_x := 155.0 + float(i) * 365.0
         var plant_height := 16.0 + float(i % 3) * 6.0
-        draw_line(Vector2(plant_x, FLOOR_Y + 1), Vector2(plant_x - 7, FLOOR_Y - plant_height), Color("536f60"), 3.0)
-        draw_line(Vector2(plant_x, FLOOR_Y + 1), Vector2(plant_x + 9, FLOOR_Y - plant_height - 5), Color("6c8a70"), 3.0)
+        var breeze := sin(float(Time.get_ticks_msec()) / 720.0 + float(i) * 1.4) * 5.0
+        draw_line(Vector2(plant_x, FLOOR_Y + 1), Vector2(plant_x - 7 + breeze, FLOOR_Y - plant_height), Color("536f60"), 3.0)
+        draw_line(Vector2(plant_x, FLOOR_Y + 1), Vector2(plant_x + 9 + breeze, FLOOR_Y - plant_height - 5), Color("6c8a70"), 3.0)
         draw_circle(Vector2(plant_x + 15, FLOOR_Y - 12), 5.0, Color("a4d4ad"))
         draw_circle(Vector2(plant_x + 15, FLOOR_Y - 12), 2.0, Color("d7f5c9"))
     draw_line(Vector2(CHECKPOINT_X - 32, 650), Vector2(CHECKPOINT_X - 32, 555), Color("536f60"), 7.0)

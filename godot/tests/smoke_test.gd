@@ -155,6 +155,10 @@ func _run_checks() -> void:
     var parallax := main_scene.get_node_or_null("ParallaxBackground") as ParallaxBackground
     assert(parallax != null, "Forest region must include a parallax background")
     assert(parallax.get_child_count() == 3, "Forest region must use three parallax depth layers")
+    assert(main_scene.ambient_mist.size() == 12, "Forest must contain twelve independently animated mist banks")
+    var mist_before: Vector2 = main_scene.ambient_mist[0].position
+    main_scene._animate_forest(0.25)
+    assert(main_scene.ambient_mist[0].position != mist_before, "Forest mist must drift over time")
     assert(main_scene.memory_shards.size() == 3, "Forest region must contain three hidden memory shards")
     assert(main_scene.memory_shards[0].has_point(Vector2(370, 508)), "First memory shard must be collectible while standing on the first platform")
     assert(main_scene.memory_shards[1].has_point(Vector2(1050, 288)), "Second memory shard must reward reaching the upper secret perch")
