@@ -106,58 +106,30 @@ func _build_parallax() -> void:
     background.layer = -10
     add_child(background)
 
-    var distant_layer := ParallaxLayer.new()
-    distant_layer.motion_scale = Vector2(0.16, 1.0)
-    background.add_child(distant_layer)
-    var distant_shapes := [
-        PackedVector2Array([Vector2(0, 650), Vector2(210, 310), Vector2(430, 650)]),
-        PackedVector2Array([Vector2(330, 650), Vector2(620, 250), Vector2(930, 650)]),
-        PackedVector2Array([Vector2(820, 650), Vector2(1110, 330), Vector2(1390, 650)]),
-        PackedVector2Array([Vector2(1300, 650), Vector2(1630, 270), Vector2(1950, 650)]),
-        PackedVector2Array([Vector2(1850, 650), Vector2(2150, 315), Vector2(2450, 650)]),
-        PackedVector2Array([Vector2(2250, 650), Vector2(2500, 260), Vector2(2750, 650)])
-    ]
-    for points in distant_shapes:
-        var mountain := Polygon2D.new()
-        mountain.polygon = points
-        mountain.color = Color("142326")
-        distant_layer.add_child(mountain)
-
-    var near_layer := ParallaxLayer.new()
-    near_layer.motion_scale = Vector2(0.38, 1.0)
-    background.add_child(near_layer)
-    for i in range(14):
-        var x := float(i) * 205.0 - 60.0
-        var trunk := Polygon2D.new()
-        trunk.polygon = PackedVector2Array([
-            Vector2(x, 650), Vector2(x + 34, 650),
-            Vector2(x + 25, 365 + float(i % 3) * 35),
-            Vector2(x + 10, 350 + float(i % 3) * 35)
-        ])
-        trunk.color = Color("1b302e")
-        near_layer.add_child(trunk)
-        var canopy := Polygon2D.new()
-        canopy.polygon = PackedVector2Array([
-            Vector2(x - 72, 410), Vector2(x + 17, 245 + float(i % 3) * 30),
-            Vector2(x + 104, 410)
-        ])
-        canopy.color = Color("203b35")
-        near_layer.add_child(canopy)
+    var forest_layer := ParallaxLayer.new()
+    forest_layer.motion_scale = Vector2(0.24, 1.0)
+    forest_layer.motion_mirroring = Vector2(WORLD_WIDTH, 0.0)
+    background.add_child(forest_layer)
+    var panorama := Sprite2D.new()
+    panorama.name = "IllustratedForestPanorama"
+    panorama.texture = preload("res://assets/art/environments/forest_of_echoes_panorama.svg")
+    panorama.centered = false
+    forest_layer.add_child(panorama)
 
     var mist_layer := ParallaxLayer.new()
     mist_layer.motion_scale = Vector2(0.58, 1.0)
+    mist_layer.motion_mirroring = Vector2(WORLD_WIDTH, 0.0)
     background.add_child(mist_layer)
-    for i in range(9):
+    for index in range(12):
         var mist := Polygon2D.new()
-        var x := float(i) * 330.0
+        var x := float(index) * 245.0
         mist.polygon = PackedVector2Array([
-            Vector2(x, 585), Vector2(x + 95, 550),
-            Vector2(x + 220, 562), Vector2(x + 310, 590),
-            Vector2(x + 190, 605), Vector2(x + 65, 600)
+            Vector2(x, 580), Vector2(x + 80, 548),
+            Vector2(x + 205, 556), Vector2(x + 245, 586),
+            Vector2(x + 170, 608), Vector2(x + 52, 600)
         ])
-        mist.color = Color(0.42, 0.72, 0.65, 0.055)
+        mist.color = Color(0.52, 0.82, 0.72, 0.075)
         mist_layer.add_child(mist)
-
 func _spawn_characters() -> void:
     player = PLAYER_SCENE.instantiate() as HollowPlayer
     player.process_mode = Node.PROCESS_MODE_PAUSABLE

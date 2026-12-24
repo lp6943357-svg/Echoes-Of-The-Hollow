@@ -42,6 +42,7 @@ var camera_base_offset := Vector2(0, -80)
 var camera_shake_time := 0.0
 var camera_shake_strength := 0.0
 var visual_time := 0.0
+const PLAYER_ART: Texture2D = preload("res://assets/art/characters/hollow_protagonist.svg")
 
 func _ready() -> void:
     _configure_inputs()
@@ -288,52 +289,28 @@ func take_damage(amount: int = 1) -> void:
         defeated.emit()
 
 func _draw() -> void:
-    var blink := invulnerability > 0.0 and int(Time.get_ticks_msec() / 90) % 2 == 0
-    if blink:
+    if invulnerability > 0.0 and int(Time.get_ticks_msec() / 90) % 2 == 0:
         return
-
-    var grounded := is_on_floor()
     var locomotion := clampf(absf(velocity.x) / SPEED, 0.0, 1.0)
-    var bob_rate := 11.0 if locomotion > 0.15 else 2.6
-    var bob_amount := 2.2 if locomotion > 0.15 else 0.9
-    var body_bob := sin(visual_time * bob_rate) * bob_amount
-    if not grounded:
-        body_bob = -1.5
-    var body_lean := clampf(velocity.x / SPEED, -1.0, 1.0) * 0.055
-    var cloak_sway := sin(visual_time * 4.8) * 2.5 - clampf(velocity.x / SPEED, -1.0, 1.0) * 8.0
-
-    draw_circle(Vector2(0, 3), 22.0, Color(0.015, 0.025, 0.03, 0.28))
-    draw_set_transform(Vector2(0, -body_bob), -body_lean)
-    draw_colored_polygon(PackedVector2Array([
-        Vector2(-17, -43), Vector2(-23 + cloak_sway * 0.25, -20),
-        Vector2(-29 + cloak_sway, 3), Vector2(-7 + cloak_sway * 0.6, -5),
-        Vector2(18 + cloak_sway * 0.2, 1), Vector2(21, -24),
-        Vector2(13, -48)
-    ]), Color("17252c"))
-    draw_line(Vector2(-17, -21), Vector2(-23 + cloak_sway, -1), Color(0.35, 0.62, 0.57, 0.7), 2.0)
+    var bob := sin(visual_time * (11.0 if locomotion > 0.15 else 2.6)) * (2.2 if locomotion > 0.15 else 0.9)
+    if not is_on_floor():
+        bob = -1.5
+    var lean := clampf(velocity.x / SPEED, -1.0, 1.0) * 0.055
+    var sway := sin(visual_time * 4.8) * 2.5 - clampf(velocity.x / SPEED, -1.0, 1.0) * 8.0
+    draw_circle(Vector2(0, 3), 23.0, Color(0.015, 0.025, 0.03, 0.38))
+    draw_set_transform(Vector2(0, -bob), -lean, Vector2(float(facing), 1.0))
+    draw_texture_rect(PLAYER_ART, Rect2(-55.0 + sway * 0.18, -178.0, 110.0, 178.0), false)
+    draw_set_transform(Vector2.ZERO, 0.0)
     if dodge_time > 0.0:
-        var trail_alpha := clampf(dodge_time / DODGE_DURATION, 0.0, 1.0)
-        draw_line(Vector2(-facing * 12, -26), Vector2(-facing * 74, -26), Color(0.55, 0.96, 0.82, trail_alpha * 0.42), 15.0)
-        draw_line(Vector2(-facing * 18, -43), Vector2(-facing * 58, -43), Color(0.78, 1.0, 0.9, trail_alpha * 0.6), 4.0)
-    draw_colored_polygon(PackedVector2Array([
-        Vector2(-23, -13), Vector2(-18, -48), Vector2(-8, -58),
-        Vector2(12, -55), Vector2(22, -34), Vector2(27, 0),
-        Vector2(8, -8), Vector2(-12, 2)
-    ]), Color("202d35"))
-    draw_circle(Vector2(0, -39), 17.0, Color("52636a"))
-    draw_circle(Vector2(-6, -42), 3.8, Color("b8f4d2"))
-    draw_circle(Vector2(7, -42), 3.8, Color("b8f4d2"))
-    draw_line(Vector2(facing * 12, -20), Vector2(facing * 34, -12), Color("b8c8bd"), 5.0)
+        var alpha := clampf(dodge_time / DODGE_DURATION, 0.0, 1.0)
+        draw_line(Vector2(-facing * 12, -42), Vector2(-facing * 78, -42), Color(0.55, 0.96, 0.82, alpha * 0.42), 17.0)
+        draw_line(Vector2(-facing * 18, -61), Vector2(-facing * 58, -61), Color(0.78, 1.0, 0.9, alpha * 0.65), 4.0)
     if attack_visual_time > 0.0:
         var fade := clampf(attack_visual_time / 0.20, 0.0, 1.0)
         var slash_color := Color(0.72, 1.0, 0.86, fade)
         if combo_step == 1:
-            draw_arc(Vector2(facing * 28, -31), 38.0, deg_to_rad(-68.0 if facing > 0 else 112.0), deg_to_rad(68.0 if facing > 0 else 248.0), 18, slash_color, 5.0, true)
-            draw_line(Vector2(facing * 18, -22), Vector2(facing * 65, -53), Color(0.82, 1.0, 0.9, fade * 0.8), 3.0)
+            draw_arc(Vector2(facing * 28, -76), 38.0, deg_to_rad(-68.0 if facing > 0 else 112.0), deg_to_rad(68.0 if facing > 0 else 248.0), 18, slash_color, 5.0, true)
         elif combo_step == 2:
-            draw_arc(Vector2(facing * 22, -38), 43.0, deg_to_rad(-155.0 if facing > 0 else -25.0), deg_to_rad(35.0 if facing > 0 else 205.0), 20, slash_color, 6.0, true)
-            draw_line(Vector2(facing * 12, -12), Vector2(facing * 48, -70), Color(0.82, 1.0, 0.9, fade), 4.0)
+            draw_arc(Vector2(facing * 22, -82), 43.0, deg_to_rad(-155.0 if facing > 0 else -25.0), deg_to_rad(35.0 if facing > 0 else 205.0), 20, slash_color, 6.0, true)
         else:
-            draw_arc(Vector2(facing * 30, -34), 55.0, deg_to_rad(-82.0 if facing > 0 else 98.0), deg_to_rad(82.0 if facing > 0 else 262.0), 24, Color(0.95, 1.0, 0.78, fade), 8.0, true)
-            draw_line(Vector2(facing * 8, -8), Vector2(facing * 78, -66), Color(0.95, 1.0, 0.82, fade), 5.0)
-    draw_set_transform(Vector2.ZERO, 0.0)
+            draw_arc(Vector2(facing * 30, -78), 55.0, deg_to_rad(-82.0 if facing > 0 else 98.0), deg_to_rad(82.0 if facing > 0 else 262.0), 24, Color(0.95, 1.0, 0.78, fade), 8.0, true)

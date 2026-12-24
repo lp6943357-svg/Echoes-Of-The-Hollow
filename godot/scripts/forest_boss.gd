@@ -2,6 +2,7 @@ extends "res://scripts/enemy.gd"
 class_name ForestWarden
 
 const MAX_HEALTH := 8
+const WARDEN_ART: Texture2D = preload("res://assets/art/characters/forest_warden.svg")
 const PHASE_TWO_HEALTH := 4
 const ARENA_LIMIT := 235.0
 
@@ -108,31 +109,16 @@ func _draw() -> void:
         draw_circle(Vector2(0, -28), 35.0, Color(0.45, 0.82, 0.68, 0.18))
         draw_circle(Vector2(0, -28), 17.0, Color(0.55, 0.94, 0.78, 0.22))
         return
-
     if attack_windup > 0.0:
         var pulse := 0.45 + 0.45 * sin(Time.get_ticks_msec() / 75.0)
         if attack_pattern == 0:
-            draw_arc(Vector2(facing * 18.0, -34.0), 70.0, deg_to_rad(-62), deg_to_rad(62), 24, Color(1.0, 0.30, 0.22, pulse), 7.0, true)
-            draw_circle(Vector2(0, -104), 9.0, Color(1.0, 0.34, 0.22, pulse))
+            draw_arc(Vector2(facing * 18.0, -75.0), 70.0, deg_to_rad(-62), deg_to_rad(62), 24, Color(1.0, 0.30, 0.22, pulse), 7.0, true)
+            draw_circle(Vector2(0, -145), 9.0, Color(1.0, 0.34, 0.22, pulse))
         else:
             draw_arc(Vector2(0, -4), 58.0, 0.0, TAU, 28, Color(1.0, 0.55, 0.28, pulse), 6.0, true)
-            draw_line(Vector2(-58, -4), Vector2(58, -4), Color(1.0, 0.55, 0.28, pulse), 4.0)
-    var shell := Color("e8f0d4") if hit_flash > 0.0 else (Color("7f9272") if phase_two else Color("465d56"))
-    draw_colored_polygon(PackedVector2Array([
-        Vector2(-40, -4), Vector2(-48, -52), Vector2(-27, -91),
-        Vector2(0, -112), Vector2(29, -89), Vector2(48, -45),
-        Vector2(39, 0), Vector2(12, -13), Vector2(-18, -12)
-    ]), shell)
-    draw_polygon(PackedVector2Array([
-        Vector2(-31, -72), Vector2(-62, -116), Vector2(-19, -99),
-        Vector2(-4, -119), Vector2(5, -92)
-    ]), PackedColorArray([Color("273a35")]))
-    draw_polygon(PackedVector2Array([
-        Vector2(31, -72), Vector2(62, -116), Vector2(19, -99),
-        Vector2(4, -119), Vector2(-5, -92)
-    ]), PackedColorArray([Color("273a35")]))
-    var eye_glow := Color("ff8a65") if phase_two else Color("b9f2d1")
-    draw_circle(Vector2(-13, -72), 6.0, eye_glow)
-    draw_circle(Vector2(13, -72), 6.0, eye_glow)
-    draw_line(Vector2(facing * 25, -35), Vector2(facing * 74, -18), Color("b7c7a4"), 9.0)
-    draw_circle(Vector2(0, -28), 13.0, Color(0.12, 0.20, 0.18, 0.9))
+    var tint := Color(1.0, 0.82, 0.72, 1.0) if hit_flash > 0.0 else Color.WHITE
+    if phase_two:
+        tint = Color(1.12, 0.84, 0.76, 1.0)
+    draw_set_transform(Vector2.ZERO, 0.0, Vector2(-facing, 1.0))
+    draw_texture_rect(WARDEN_ART, Rect2(-104.0, -210.0, 208.0, 210.0), false, tint)
+    draw_set_transform(Vector2.ZERO, 0.0)
