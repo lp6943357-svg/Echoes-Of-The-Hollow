@@ -10,6 +10,7 @@
       super("forest");
       this.hp = 3;
       this.memories = 0;
+      this.guardianDefeated = false;
       this.invulnerable = 0;
       this.dodgeTimer = 0;
       this.dodgeCooldown = 0;
@@ -27,6 +28,7 @@
     create() {
       this.hp = 3;
       this.memories = 0;
+      this.guardianDefeated = false;
       this.invulnerable = 0;
       this.dodgeTimer = 0;
       this.dodgeCooldown = 0;
@@ -128,25 +130,33 @@
       return hero;
     }
 
-    createEnemy(x, y) {
+    createEnemy(x, y, kind = "stalker") {
+      const guardian = kind === "guardian";
       const enemy = this.add.container(x, y);
+      const hide = this.add.ellipse(0, 0, guardian ? 54 : 42, guardian ? 40 : 30, guardian ? 0x594b35 : 0x5a3436)
+        .setStrokeStyle(guardian ? 3 : 2, guardian ? 0xd0b77e : 0xa87868);
       enemy.add([
-        this.add.ellipse(0, 18, 42, 12, 0x020606, 0.6),
-        this.add.ellipse(0, 0, 42, 30, 0x5a3436).setStrokeStyle(2, 0xa87868),
-        this.add.circle(-10, -5, 4, 0xf0b58c),
-        this.add.circle(10, -5, 4, 0xf0b58c),
-        this.add.triangle(0, -17, -12, -8, 12, -8, 0, 10, 0x2a191b)
+        this.add.ellipse(0, 18, guardian ? 52 : 42, 12, 0x020606, 0.6),
+        hide,
+        this.add.circle(guardian ? -13 : -10, -5, guardian ? 5 : 4, guardian ? 0xe8d49a : 0xf0b58c),
+        this.add.circle(guardian ? 13 : 10, -5, guardian ? 5 : 4, guardian ? 0xe8d49a : 0xf0b58c),
+        this.add.triangle(0, guardian ? -23 : -17, -12, -8, 12, -8, 0, 10, guardian ? 0x29251b : 0x2a191b)
       ]);
+      if (guardian) {
+        enemy.add(this.add.arc(0, -4, 35, 205, 335, false, 0xc9a86d).setStrokeStyle(3, 0xc9a86d));
+        enemy.setScale(1.12);
+      }
       this.physics.add.existing(enemy);
-      enemy.body.setSize(38, 28).setOffset(-19, -5).setCollideWorldBounds(true);
-      enemy.hp = 3;
+      enemy.body.setSize(guardian ? 48 : 38, guardian ? 36 : 28).setOffset(guardian ? -24 : -19, guardian ? -9 : -5).setCollideWorldBounds(true);
+      enemy.kind = kind;
+      enemy.hp = guardian ? 5 : 3;
       enemy.nextContact = 0;
       enemy.aiState = "stalk";
       enemy.aiTimer = 0;
       enemy.attackDirection = -1;
       enemy.warning = this.add.ellipse(x, y + 5, 76, 38, 0xd58b72, 0.08)
         .setStrokeStyle(2, 0xe7a17d, 0.72).setDepth(5).setAlpha(0);
-      enemy.healthPips = [-10, 0, 10].map(offset => {
+      enemy.healthPips = (guardian ? [-16, -8, 0, 8, 16] : [-10, 0, 10]).map(offset => {
         const pip = this.add.circle(offset, -29, 3, 0xd9c7a5).setStrokeStyle(1, 0x241d1b);
         enemy.add(pip);
         return pip;
@@ -266,10 +276,10 @@
 
         if (enemy.aiState === "stalk") {
           if (distance < 330) {
-            enemy.body.setVelocityX(direction * (distance > 125 ? 62 : 0));
-            if (distance <= 142) {
+            enemy.body.setVelocityX(direction * (distance > (enemy.kind === "guardian" ? 155 : 125) ? (enemy.kind === "guardian" ? 76 : 62) : 0));
+            if (distance <= (enemy.kind === "guardian" ? 174 : 142)) {
               enemy.aiState = "telegraph";
-              enemy.aiTimer = 520;
+              enemy.aiTimer = enemy.kind === "guardian" ? 690 : 520;
               enemy.body.setVelocityX(0);
               enemy.warning.setAlpha(0.9);
               if (!this.reducedMotion) {
@@ -284,14 +294,14 @@
           enemy.body.setVelocityX(0);
           if (enemy.aiTimer <= 0) {
             enemy.aiState = "lunge";
-            enemy.aiTimer = 230;
+            enemy.aiTimer = enemy.kind === "guardian" ? 285 : 230;
             enemy.warning.setAlpha(0);
-            enemy.body.setVelocityX(enemy.attackDirection * 345);
+            enemy.body.setVelocityX(enemy.attackDirection * (enemy.kind === "guardian" ? 405 : 345));
             enemy.body.setVelocityY(-35);
           }
         } else if (enemy.aiState === "lunge") {
           enemy.aiTimer -= delta;
-          enemy.body.setVelocityX(enemy.attackDirection * 345);
+          enemy.body.setVelocityX(enemy.attackDirection * (enemy.kind === "guardian" ? 405 : 345));
           if (enemy.aiTimer <= 0) {
             enemy.aiState = "recover";
             enemy.aiTimer = 720;
@@ -464,7 +474,7 @@
       const comboDamage = this.comboStep === 3 ? 2 : 1;
       enemy.hp = Math.max(0, enemy.hp - comboDamage);
       enemy.aiState = "recover";
-      enemy.aiTimer = this.comboStep === 3 ? 780 : 540;
+      enemy.aiTimer = this.comboStep === 3 ? 880 : 620;
       enemy.warning.setAlpha(0);
       enemy.healthPips.forEach((pip, index) => {
         pip.setFillStyle(index < enemy.hp ? 0xd9c7a5 : 0x382c2a).setAlpha(index < enemy.hp ? 1 : 0.35);
@@ -520,8 +530,15 @@
         enemy.warning.destroy();
         enemy.destroy();
         this.enemy = null;
-        if (this.memory?.body) this.memory.body.enable = true;
-        this.showObjective("A CRIATURA CAIU — RECUPERE O FRAGMENTO");
+        if (enemy.kind === "guardian") {
+          this.guardianDefeated = true;
+          this.exit.setAlpha(1);
+          if (!this.reducedMotion) this.tweens.add({ targets: this.exit, alpha: 0.58, duration: 650, yoyo: true, repeat: 2 });
+          this.showObjective("GUARDIÃO SILENCIADO — O PORTAL ESTÁ LIVRE");
+        } else {
+          if (this.memory?.body) this.memory.body.enable = true;
+          this.showObjective("A CRIATURA CAIU — RECUPERE O FRAGMENTO");
+        }
       }
     }
 
@@ -553,14 +570,16 @@
       this.memory.destroy();
       this.memory = null;
       this.memories = 1;
-      this.exit.setAlpha(1);
-      if (!this.reducedMotion) this.tweens.add({ targets: this.exit, alpha: 0.55, duration: 700, yoyo: true, repeat: -1 });
+      this.exit.setAlpha(0.35);
+      this.enemy = this.createEnemy(1850, 430, "guardian");
+      this.physics.add.collider(this.enemy, this.ground);
+      this.physics.add.overlap(this.player, this.enemy, this.onEnemyContact, null, this);
       this.updateHud();
-      this.showObjective("FRAGMENTO RECUPERADO — ALCANCE O PORTAL");
+      this.showObjective("UM GUARDIÃO DESPERTOU — PREPARE-SE");
     }
 
     enterExit() {
-      if (this.memories < 1 || this.gameState !== "playing") return;
+      if (this.memories < 1 || !this.guardianDefeated || this.gameState !== "playing") return;
       this.finishRun(true);
     }
 
