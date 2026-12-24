@@ -17,6 +17,13 @@
     }
 
     create() {
+      this.hp = 3;
+      this.memories = 0;
+      this.invulnerable = 0;
+      this.dodgeTimer = 0;
+      this.lastAttack = -1000;
+      this.gameState = "ready";
+      held.left = held.right = held.attack = false;
       sceneRef = this;
       this.physics.world.setBounds(0, 0, WORLD_WIDTH, HEIGHT);
       this.cameras.main.setBounds(0, 0, WORLD_WIDTH, HEIGHT);
@@ -37,6 +44,7 @@
 
       this.cursors = this.input.keyboard.createCursorKeys();
       this.keys = this.input.keyboard.addKeys("A,D,W,J,SHIFT,SPACE,R");
+      this.input.keyboard.removeAllListeners("keydown-R");
       this.input.keyboard.on("keydown-R", () => this.restartRun());
 
       this.cameras.main.startFollow(this.player, true, 0.08, 0.08);
