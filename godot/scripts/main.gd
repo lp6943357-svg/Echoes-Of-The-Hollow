@@ -286,9 +286,9 @@ func _on_player_attack(combo_step: int) -> void:
         if absf(target.global_position.x - player.global_position.x) <= reach and absf(target.global_position.y - player.global_position.y) < 100.0:
             if signf(target.global_position.x - player.global_position.x) == float(player.facing):
                 if target == forest_boss:
-                forest_boss.receive_boss_hit(damage)
-            else:
-                target.receive_hit(damage)
+                    forest_boss.receive_boss_hit(damage)
+                else:
+                    target.receive_hit(damage)
     _update_enemy_hud()
 
 func _update_enemy_hud() -> void:
