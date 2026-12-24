@@ -28,6 +28,8 @@ var coyote_time := 0.0
 var jump_buffer_time := 0.0
 var attack_cooldown := 0.0
 var attack_visual_time := 0.0
+var combo_chain_time := 0.0
+var combo_step := 0
 var invulnerability := 0.0
 var touch_left := false
 var touch_right := false
@@ -76,6 +78,9 @@ func _physics_process(delta: float) -> void:
         return
     attack_cooldown = maxf(0.0, attack_cooldown - delta)
     attack_visual_time = maxf(0.0, attack_visual_time - delta)
+    combo_chain_time = maxf(0.0, combo_chain_time - delta)
+    if combo_chain_time <= 0.0 and attack_cooldown <= 0.0:
+        combo_step = 0
     invulnerability = maxf(0.0, invulnerability - delta)
     dodge_time = maxf(0.0, dodge_time - delta)
     dodge_cooldown = maxf(0.0, dodge_cooldown - delta)
@@ -134,8 +139,14 @@ func _physics_process(delta: float) -> void:
 func request_attack() -> void:
     if attack_cooldown > 0.0 or health <= 0:
         return
-    attack_cooldown = 0.42
-    attack_visual_time = 0.17
+    if combo_chain_time > 0.0:
+        combo_step = (combo_step % 3) + 1
+    else:
+        combo_step = 1
+    var cooldowns := [0.38, 0.42, 0.58]
+    attack_cooldown = cooldowns[combo_step - 1]
+    combo_chain_time = 0.78
+    attack_visual_time = 0.20 if combo_step == 3 else 0.17
     attack_requested.emit()
     queue_redraw()
 
@@ -167,6 +178,8 @@ func restore_at_checkpoint(spawn_position: Vector2) -> void:
     coyote_time = 0.0
     jump_buffer_time = 0.0
     attack_cooldown = 0.0
+    combo_chain_time = 0.0
+    combo_step = 0
     touch_left = false
     touch_right = false
     touch_jump = false
@@ -206,7 +219,14 @@ func _draw() -> void:
     draw_circle(Vector2(7, -42), 3.8, Color("b8f4d2"))
     draw_line(Vector2(facing * 12, -20), Vector2(facing * 34, -12), Color("b8c8bd"), 5.0)
     if attack_visual_time > 0.0:
-        var fade := clampf(attack_visual_time / 0.17, 0.0, 1.0)
+        var fade := clampf(attack_visual_time / 0.20, 0.0, 1.0)
         var slash_color := Color(0.72, 1.0, 0.86, fade)
-        draw_arc(Vector2(facing * 28, -31), 38.0, deg_to_rad(-68.0 if facing > 0 else 112.0), deg_to_rad(68.0 if facing > 0 else 248.0), 18, slash_color, 5.0, true)
-        draw_line(Vector2(facing * 18, -22), Vector2(facing * 65, -53), Color(0.82, 1.0, 0.9, fade * 0.8), 3.0)
+        if combo_step == 1:
+            draw_arc(Vector2(facing * 28, -31), 38.0, deg_to_rad(-68.0 if facing > 0 else 112.0), deg_to_rad(68.0 if facing > 0 else 248.0), 18, slash_color, 5.0, true)
+            draw_line(Vector2(facing * 18, -22), Vector2(facing * 65, -53), Color(0.82, 1.0, 0.9, fade * 0.8), 3.0)
+        elif combo_step == 2:
+            draw_arc(Vector2(facing * 22, -38), 43.0, deg_to_rad(-155.0 if facing > 0 else -25.0), deg_to_rad(35.0 if facing > 0 else 205.0), 20, slash_color, 6.0, true)
+            draw_line(Vector2(facing * 12, -12), Vector2(facing * 48, -70), Color(0.82, 1.0, 0.9, fade), 4.0)
+        else:
+            draw_arc(Vector2(facing * 30, -34), 55.0, deg_to_rad(-82.0 if facing > 0 else 98.0), deg_to_rad(82.0 if facing > 0 else 262.0), 24, Color(0.95, 1.0, 0.78, fade), 8.0, true)
+            draw_line(Vector2(facing * 8, -8), Vector2(facing * 78, -66), Color(0.95, 1.0, 0.82, fade), 5.0)
