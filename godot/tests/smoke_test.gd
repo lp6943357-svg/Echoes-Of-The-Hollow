@@ -7,7 +7,7 @@ func _initialize() -> void:
     call_deferred("_run_checks")
 
 func _run_checks() -> void:
-    var player := PLAYER_SCENE.instantiate()
+    var player := PLAYER_SCENE.instantiate() as HollowPlayer
     root.add_child(player)
     await process_frame
     assert(player.is_in_group("player"), "Player must register in the player group")
@@ -15,7 +15,7 @@ func _run_checks() -> void:
     player.request_dodge()
     assert(player.dodge_time > 0.0, "Dodge input must start a dodge")
 
-    var boss := BOSS_SCENE.instantiate()
+    var boss := BOSS_SCENE.instantiate() as ForestWarden
     root.add_child(boss)
     await process_frame
     assert(boss.health == boss.MAX_HEALTH, "Forest Warden must start with full health")
