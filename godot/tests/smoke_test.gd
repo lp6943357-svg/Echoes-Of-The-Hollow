@@ -55,6 +55,7 @@ func _run_checks() -> void:
     player.invulnerability = 0.0
     player.take_damage(player.health)
     player._physics_process(0.05)
+    assert(player.visual_time >= 0.05, "The player presentation clock must advance with physics for procedural locomotion animation")
     assert(player.camera_shake_time > 0.0, "A lethal hit must still animate its impact shake")
     assert(follow_camera.offset != player.camera_base_offset, "The camera must shake even when the hit is lethal")
     player.restore_at_checkpoint(Vector2.ZERO)
