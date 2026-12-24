@@ -27,7 +27,7 @@ func _run_checks() -> void:
     assert(not boss.activated, "Forest Warden must remain dormant before both sentries fall")
     boss.activate()
     assert(boss.activated, "Forest Warden must activate when requested")
-    boss.receive_hit(2)
+    boss.receive_boss_hit(2)
     assert(boss.health == boss.MAX_HEALTH - 2, "Heavy combo finisher must deal two points of damage")
 
     print("ECHOES SMOKE TEST: player movement state and Forest Warden encounter passed")
