@@ -40,7 +40,7 @@ Os arquivos Phaser na raiz foram preservados como referência histórica enquant
 ## Checkpoint e salvamento
 
 - Um marco de memória é ativado ao alcançar a região central da Floresta dos Ecos.
-- O marco é salvo localmente em `user://echoes_save.cfg` pelo sistema `ConfigFile` da Godot.
+- O marco é salvo localmente em `user://echoes_save.cfg` pelo sistema `ConfigFile` da Godot, preservando também os fragmentos de memória já coletados.
 - Ao perder toda a vida, o protagonista retorna ao último marco com a vida restaurada.
 - O salvamento é local ao dispositivo; ainda não há sincronização em nuvem.
 
@@ -56,4 +56,4 @@ Os arquivos Phaser na raiz foram preservados como referência histórica enquant
 
 ## Verificação automatizada
 
-O workflow do GitHub Actions importa o projeto com Godot 4.5.1, executa a cena principal sem interface e roda testes de fumaça para movimento, câmera, esquiva, combo de três golpes, dano escalável e transição de fase do Guardião.
+O workflow do GitHub Actions importa o projeto com Godot 4.5.1, executa a cena principal sem interface e roda testes de fumaça para movimento, câmera, esquiva, combo de três golpes, dano escalável, transição de fase do Guardião, parallax, coleta de memórias e persistência do checkpoint.
