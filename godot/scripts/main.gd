@@ -2,6 +2,7 @@ extends Node2D
 
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const BOSS_SCENE := preload("res://scenes/forest_boss.tscn")
 const WORLD_WIDTH := 2600.0
 const FLOOR_Y := 650.0
 const SAVE_PATH := "user://echoes_save.cfg"
@@ -10,6 +11,7 @@ const CHECKPOINT_X := 1650.0
 var player: HollowPlayer
 var enemy: EchoStalker
 var enemy_guardian: EchoStalker
+var forest_boss: ForestWarden
 var fragment_taken := false
 var checkpoint_position := Vector2(120, 570)
 var checkpoint_activated := false
@@ -20,6 +22,7 @@ var message_label: Label
 var health_label: Label
 var objective_label: Label
 var enemy_health_label: Label
+var boss_health_label: Label
 var checkpoint_label: Label
 var restart_button: Button
 var pause_button: Button
@@ -81,6 +84,11 @@ func _spawn_characters() -> void:
     enemy_guardian.died.connect(_on_enemy_died)
     add_child(enemy_guardian)
 
+    forest_boss = BOSS_SCENE.instantiate() as ForestWarden
+    forest_boss.position = Vector2(2310, 590)
+    forest_boss.died.connect(_on_boss_died)
+    add_child(forest_boss)
+
 func _build_hud() -> void:
     var layer := CanvasLayer.new()
     layer.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -107,6 +115,10 @@ func _build_hud() -> void:
     enemy_health_label.text = "VIGIAS  ♥ ♥ ♥  /  ♥ ♥ ♥"
     enemy_health_label.add_theme_font_size_override("font_size", 16)
     column.add_child(enemy_health_label)
+    boss_health_label = Label.new()
+    boss_health_label.text = "GUARDIÃO  ♥ ♥ ♥ ♥ ♥ ♥ ♥ ♥"
+    boss_health_label.add_theme_font_size_override("font_size", 16)
+    column.add_child(boss_health_label)
     checkpoint_label = Label.new()
     checkpoint_label.text = "MARCO  NÃO ATIVADO"
     checkpoint_label.add_theme_font_size_override("font_size", 14)
@@ -248,7 +260,7 @@ func _on_player_attack() -> void:
     if game_over:
         return
     var reach := 100.0
-    for target in [enemy, enemy_guardian]:
+    for target in [enemy, enemy_guardian, forest_boss]:
         if not is_instance_valid(target) or not target.alive:
             continue
         if absf(target.global_position.x - player.global_position.x) <= reach and absf(target.global_position.y - player.global_position.y) < 100.0:
@@ -260,16 +272,21 @@ func _update_enemy_hud() -> void:
     var first := "♥ ".repeat(enemy.health) + "♡ ".repeat(3 - enemy.health) if enemy.alive else "DERROTADO"
     var second := "♥ ".repeat(enemy_guardian.health) + "♡ ".repeat(3 - enemy_guardian.health) if enemy_guardian.alive else "DERROTADO"
     enemy_health_label.text = "VIGIAS  " + first + " / " + second
+    boss_health_label.text = "GUARDIÃO  " + ("♥ ".repeat(forest_boss.health) + "♡ ".repeat(forest_boss.MAX_HEALTH - forest_boss.health) if forest_boss.alive else "DERROTADO")
 
 func _on_enemy_died() -> void:
     _update_enemy_hud()
-    if _all_enemies_defeated():
-        objective_label.text = "CAMINHO ABERTO — SIGA À DIREITA"
-    else:
-        objective_label.text = "UM VIGIA CAIU — RESTA OUTRO"
+    if not enemy.alive or not enemy_guardian.alive:
+        objective_label.text = "OS VIGIAS ESTÃO CAINDO — SIGA ADIANTE"
 
 func _all_enemies_defeated() -> bool:
-    return is_instance_valid(enemy) and is_instance_valid(enemy_guardian) and not enemy.alive and not enemy_guardian.alive
+    return is_instance_valid(enemy) and is_instance_valid(enemy_guardian) and is_instance_valid(forest_boss) and not enemy.alive and not enemy_guardian.alive and not forest_boss.alive
+
+func _on_boss_died() -> void:
+    _update_enemy_hud()
+    objective_label.text = "GUARDIÃO DERROTADO — RECUPERE O FRAGMENTO"
+    message_label.text = "O CORAÇÃO DA FLORESTA SILENCIOU"
+
 
 func _on_health_changed(current: int, maximum: int) -> void:
     health_label.text = "VIDA  " + "♥ ".repeat(current) + "♡ ".repeat(maximum - current)
@@ -313,7 +330,7 @@ func _process(delta: float) -> void:
         player.take_damage(player.health)
         return
     if contact_cooldown <= 0.0:
-        for target in [enemy, enemy_guardian]:
+        for target in [enemy, enemy_guardian, forest_boss]:
             if is_instance_valid(target) and target.alive and target.attack_lunge > 0.0 and player.global_position.distance_to(target.global_position) < 58.0:
                 player.take_damage()
                 contact_cooldown = 0.9
