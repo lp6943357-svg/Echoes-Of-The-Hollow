@@ -15,6 +15,7 @@ Este é o início da versão nativa em **Godot 4**, com orientação horizontal 
 - A câmera lateral acompanha o protagonista com suavização e limites do mundo; o personagem fica enquadrado abaixo do centro para enxergar melhor o caminho.
 - A Floresta dos Ecos usa três camadas de parallax (montanhas distantes, árvores próximas e névoa) para dar profundidade ao deslocamento.
 - Esquivar produz um rastro luminoso; golpes inimigos que acertam causam recuo físico no protagonista.
+- Três trechos de espinhos no chão causam dano e empurram o protagonista; salte sobre eles.
 - Ecos curativos opcionais aparecem pelo caminho; recolha-os para recuperar um ponto de vida.
 - Três fragmentos de memória ficam escondidos em plataformas da floresta. Eles são opcionais, atualizam o HUD e permanecem coletados no salvamento local entre sessões.
 - O combate corpo a corpo tem uma sequência de três golpes: dois cortes rápidos e um finalizador mais forte e de maior alcance. Encadeie os ataques dentro da janela do combo.
