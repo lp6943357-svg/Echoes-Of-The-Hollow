@@ -22,8 +22,8 @@
       this.cameras.main.setBounds(0, 0, WORLD_WIDTH, HEIGHT);
       this.createForest();
 
-      this.ground = this.physics.add.staticImage(WORLD_WIDTH / 2, 520, "__WHITE");
-      this.ground.setVisible(false).setDisplaySize(WORLD_WIDTH, 70).refreshBody();
+      this.ground = this.add.rectangle(WORLD_WIDTH / 2, 520, WORLD_WIDTH, 70, 0x172321);
+      this.physics.add.existing(this.ground, true);
       this.player = this.createHero(145, 420);
       this.physics.add.collider(this.player, this.ground);
 
@@ -289,7 +289,6 @@
     }
   }
 
-  // A textura branca é criada explicitamente para a plataforma física.
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: "game",
@@ -299,17 +298,6 @@
     physics: { default: "arcade", arcade: { gravity: { y: 950 }, debug: false } },
     scale: { mode: Phaser.Scale.RESIZE, autoCenter: Phaser.Scale.CENTER_BOTH },
     scene: [ForestScene]
-  });
-
-  game.events.once("ready", () => {});
-  const bootScene = game.scene.getScene("forest");
-  game.events.on("step", () => {
-    if (bootScene && !bootScene.textures.exists("__WHITE")) {
-      const texture = bootScene.textures.createCanvas("__WHITE", 2, 2);
-      texture.context.fillStyle = "#ffffff";
-      texture.context.fillRect(0, 0, 2, 2);
-      texture.refresh();
-    }
   });
 
   document.getElementById("start-button").addEventListener("click", () => {
