@@ -37,7 +37,7 @@ jobs:
           sudo chmod +x /usr/local/bin/godot
       - name: Import and validate Godot project
         run: godot --headless --editor --path godot --quit
-      - name: Verify Android project structure
+      - name: Smoke-test main scene headlessly\n        run: godot --headless --path godot --quit-after 3\n      - name: Verify Android project structure
         run: |
           test -s godot/project.godot
           test -s godot/scenes/main.tscn
