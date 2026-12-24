@@ -46,6 +46,7 @@ func _configure_camera() -> void:
     var camera := Camera2D.new()
     camera.position_smoothing_enabled = true
     camera.position_smoothing_speed = 5.0
+    camera.offset = Vector2(0, -80)
     camera.limit_left = 0
     camera.limit_top = 0
     camera.limit_right = WORLD_RIGHT
