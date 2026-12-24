@@ -263,6 +263,8 @@ func _on_player_attack() -> void:
     for target in [enemy, enemy_guardian, forest_boss]:
         if not is_instance_valid(target) or not target.alive:
             continue
+        if target == forest_boss and (enemy.alive or enemy_guardian.alive):
+            continue
         if absf(target.global_position.x - player.global_position.x) <= reach and absf(target.global_position.y - player.global_position.y) < 100.0:
             if signf(target.global_position.x - player.global_position.x) == float(player.facing):
                 target.receive_hit()
