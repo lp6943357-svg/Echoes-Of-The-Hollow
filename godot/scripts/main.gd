@@ -36,8 +36,8 @@ var motes_collected := {0: false, 1: false}
 func _ready() -> void:
     _load_checkpoint()
     _build_world()
-    _spawn_characters()
     _build_hud()
+    _spawn_characters()
     _build_touch_controls()
     get_viewport().size_changed.connect(_on_viewport_resized)
     queue_redraw()
@@ -285,6 +285,9 @@ func _on_player_attack(combo_step: int) -> void:
             continue
         if absf(target.global_position.x - player.global_position.x) <= reach and absf(target.global_position.y - player.global_position.y) < 100.0:
             if signf(target.global_position.x - player.global_position.x) == float(player.facing):
+                if target == forest_boss:
+                forest_boss.receive_boss_hit(damage)
+            else:
                 target.receive_hit(damage)
     _update_enemy_hud()
 
