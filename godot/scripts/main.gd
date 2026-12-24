@@ -297,7 +297,7 @@ func _build_touch_controls() -> void:
     layer.add_child(root)
 
     _add_touch_button(root, "◀", 0.0, 24, "left", true)
-    _add_touch_button(root, "▶", 0.0, 110, "right", true)
+    _add_touch_button(root, "▶", 0.0, 138, "right", true)
     _add_touch_button(root, "ATACAR", 1.0, -380, "attack", false)
     _add_touch_button(root, "ESQUIVA", 1.0, -258, "dodge", false)
     _add_touch_button(root, "PULAR", 1.0, -136, "jump", false)
@@ -309,12 +309,12 @@ func _add_touch_button(root: Control, caption: String, horizontal_anchor: float,
     button.anchor_right = horizontal_anchor
     button.anchor_top = 1.0
     button.anchor_bottom = 1.0
-    var button_width := 76.0 if caption.length() <= 2 else 112.0
+    var button_width := 104.0 if caption.length() <= 2 else 120.0
     button.offset_left = x_offset
     button.offset_right = x_offset + button_width
-    button.offset_top = -108
+    button.offset_top = -140
     button.offset_bottom = -32
-    button.add_theme_font_size_override("font_size", 16)
+    button.add_theme_font_size_override("font_size", 18 if caption.length() <= 2 else 16)
     button.modulate = Color(0.8, 0.92, 0.88, 0.82)
     root.add_child(button)
     if hold:
