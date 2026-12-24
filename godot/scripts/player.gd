@@ -210,6 +210,10 @@ func _draw() -> void:
     var blink := invulnerability > 0.0 and int(Time.get_ticks_msec() / 90) % 2 == 0
     if blink:
         return
+    if dodge_time > 0.0:
+        var trail_alpha := clampf(dodge_time / DODGE_DURATION, 0.0, 1.0)
+        draw_line(Vector2(-facing * 12, -26), Vector2(-facing * 74, -26), Color(0.55, 0.96, 0.82, trail_alpha * 0.42), 15.0)
+        draw_line(Vector2(-facing * 18, -43), Vector2(-facing * 58, -43), Color(0.78, 1.0, 0.9, trail_alpha * 0.6), 4.0)
     draw_colored_polygon(PackedVector2Array([
         Vector2(-23, -13), Vector2(-18, -48), Vector2(-8, -58),
         Vector2(12, -55), Vector2(22, -34), Vector2(27, 0),
