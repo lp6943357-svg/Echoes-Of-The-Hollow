@@ -207,8 +207,8 @@
       if (Math.abs(dx) > 92 || dy > 66 || Math.sign(dx) !== direction) return;
 
       enemy.hp -= 1;
-      enemy.setTint(0xffffff);
-      this.time.delayedCall(110, () => { if (enemy.active) enemy.clearTint(); });
+      enemy.setAlpha(0.48);
+      this.time.delayedCall(110, () => { if (enemy.active) enemy.setAlpha(1); });
       enemy.body.setVelocity(direction * 210, -95);
       this.player.parts.blade.setAngle(direction > 0 ? 28 : 152);
       this.time.delayedCall(130, () => {
@@ -254,7 +254,7 @@
     finishRun(won) {
       this.gameState = won ? "won" : "lost";
       this.physics.pause();
-      this.player.setTint(won ? 0xb8f0d0 : 0x8a5555);
+      this.player.parts.body.setFillStyle(won ? 0x8bbda0 : 0x75494a);
       const title = won ? "ECO RECUPERADO" : "A FLORESTA TE RECLAMOU";
       const subtitle = won
         ? "O primeiro fragmento voltou a despertar.\nSua jornada está apenas começando."
