@@ -473,10 +473,13 @@ func _on_player_attack(combo_step: int) -> void:
             continue
         if absf(target.global_position.x - player.global_position.x) <= reach and absf(target.global_position.y - player.global_position.y) < 100.0:
             if signf(target.global_position.x - player.global_position.x) == float(player.facing):
+                var health_before := target.health
                 if target == forest_boss:
                     forest_boss.receive_boss_hit(damage)
                 else:
                     target.receive_hit(damage)
+                if target.health < health_before:
+                    player.trigger_combat_feedback(4.2 if combo_step == 3 else 2.6)
     _update_enemy_hud()
 
 func _update_enemy_hud() -> void:

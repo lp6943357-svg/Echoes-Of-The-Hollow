@@ -121,6 +121,14 @@ func _run_checks() -> void:
     assert(main_scene.thorn_zones.size() == 3, "Forest region must include three visible thorn hazards")
     assert(main_scene.touch_controls_root != null, "Android touch controls must have a dedicated root")
     assert(main_scene.touch_control_buttons.size() == 5, "Android must expose five simultaneous touch actions")
+    main_scene.player.global_position = main_scene.enemy.global_position + Vector2(-35, 0)
+    main_scene.player.facing = 1
+    main_scene.player.camera_shake_time = 0.0
+    main_scene.player.camera_shake_strength = 0.0
+    var enemy_health_before_strike: int = main_scene.enemy.health
+    main_scene._on_player_attack(3)
+    assert(main_scene.enemy.health == enemy_health_before_strike - 2, "A correctly facing finisher must deal its heavy damage")
+    assert(main_scene.player.camera_shake_time > 0.0 and main_scene.player.camera_shake_strength >= 4.2, "A confirmed finisher hit must trigger stronger camera feedback")
     for action in ["move_left", "move_right", "attack", "dodge", "jump"]:
         var touch_button: TouchScreenButton = main_scene.touch_control_buttons[action]
         assert(touch_button != null and touch_button.action == action, "Touch control must map to its matching input action: " + action)

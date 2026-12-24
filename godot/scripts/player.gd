@@ -185,6 +185,12 @@ func _physics_process(delta: float) -> void:
     global_position.x = clampf(global_position.x, 20.0, WORLD_RIGHT - 20.0)
     queue_redraw()
 
+func trigger_combat_feedback(strength: float = 2.8) -> void:
+    camera_shake_time = maxf(camera_shake_time, 0.14)
+    camera_shake_strength = maxf(camera_shake_strength, strength)
+    if is_instance_valid(follow_camera):
+        _update_camera_shake(0.0)
+
 func _update_camera_shake(delta: float) -> void:
     if not is_instance_valid(follow_camera):
         return
