@@ -6,7 +6,7 @@ signal attack_requested(combo_step: int)
 signal defeated
 
 const SPEED := 280.0
-const JUMP_VELOCITY := -560.0
+const JUMP_VELOCITY := -680.0
 const GRAVITY := 1500.0
 const DODGE_SPEED := 650.0
 const DODGE_DURATION := 0.18
