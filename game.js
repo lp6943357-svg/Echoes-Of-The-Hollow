@@ -13,7 +13,7 @@
       this.invulnerable = 0;
       this.dodgeTimer = 0;
       this.lastAttack = -1000;
-      this.gameState = "playing";
+      this.gameState = "ready";
     }
 
     create() {
@@ -32,6 +32,7 @@
       this.physics.add.overlap(this.player, this.enemy, this.onEnemyContact, null, this);
 
       this.createMemory(1510, 420);
+      this.memory.body.enable = false;
       this.createExit(2070, 430);
 
       this.cursors = this.input.keyboard.createCursorKeys();
@@ -42,7 +43,12 @@
       this.cameras.main.setDeadzone(220, 90);
       this.createMotes();
       this.updateHud();
-      this.showObjective("DERROTE A CRIATURA E ENCONTRE O FRAGMENTO");
+      this.showObjective("DERROTE A CRIATURA PARA LIBERAR O FRAGMENTO");
+      this.physics.pause();
+      if (this.autoStart) {
+        this.autoStart = false;
+        this.startGame();
+      }
     }
 
     createForest() {
@@ -218,6 +224,7 @@
       if (enemy.hp <= 0) {
         enemy.destroy();
         this.enemy = null;
+        if (this.memory?.body) this.memory.body.enable = true;
         this.showObjective("A CRIATURA CAIU — RECUPERE O FRAGMENTO");
       }
     }
@@ -233,6 +240,12 @@
       this.player.body.setVelocityX(this.player.x < this.enemy.x ? -230 : 230);
       this.updateHud();
       if (this.hp <= 0) this.finishRun(false);
+    }
+
+    startGame() {
+      if (this.gameState !== "ready") return;
+      this.gameState = "playing";
+      this.physics.resume();
     }
 
     collectMemory() {
@@ -284,8 +297,8 @@
     restartRun() {
       if (this.gameState === "playing" && this.hp > 0) return;
       document.getElementById("result")?.classList.remove("visible");
+      this.autoStart = true;
       this.scene.restart();
-      this.physics.resume();
     }
   }
 
@@ -296,13 +309,14 @@
     height: HEIGHT,
     backgroundColor: "#101c1c",
     physics: { default: "arcade", arcade: { gravity: { y: 950 }, debug: false } },
-    scale: { mode: Phaser.Scale.RESIZE, autoCenter: Phaser.Scale.CENTER_BOTH },
+    scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     scene: [ForestScene]
   });
 
   document.getElementById("start-button").addEventListener("click", () => {
     document.getElementById("intro").classList.add("hidden");
     document.getElementById("hud").classList.add("visible");
+    sceneRef?.startGame();
   });
 
   document.querySelectorAll(".mobile-controls button").forEach(button => {
