@@ -276,7 +276,7 @@
       const panel = document.getElementById("result");
       if (panel) {
         panel.querySelector("h2").textContent = title;
-        panel.querySelector("p").textContent = subtitle;
+        panel.querySelector(".result-message").textContent = subtitle;
         panel.classList.add("visible");
       }
     }
@@ -311,6 +311,10 @@
     physics: { default: "arcade", arcade: { gravity: { y: 950 }, debug: false } },
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     scene: [ForestScene]
+  });
+
+  document.getElementById("result-restart").addEventListener("click", () => {
+    sceneRef?.restartRun();
   });
 
   document.getElementById("start-button").addEventListener("click", () => {
