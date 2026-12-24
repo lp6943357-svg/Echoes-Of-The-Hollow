@@ -9,6 +9,12 @@ var phase_two := false
 var attack_pattern := 0
 var arena_origin := 0.0
 var stagger_time := 0.0
+var activated := false
+
+func activate() -> void:
+    activated = true
+    attack_cooldown = 0.8
+    queue_redraw()
 
 func _ready() -> void:
     health = MAX_HEALTH
@@ -18,7 +24,7 @@ func _ready() -> void:
     target = get_tree().get_first_node_in_group("player") as Node2D
 
 func _process(delta: float) -> void:
-    if not alive:
+    if not alive or not activated:
         return
     hit_flash = maxf(0.0, hit_flash - delta)
     attack_cooldown = maxf(0.0, attack_cooldown - delta)
@@ -68,7 +74,7 @@ func _process(delta: float) -> void:
     queue_redraw()
 
 func receive_hit() -> void:
-    if not alive or stagger_time > 0.0:
+    if not alive or not activated or stagger_time > 0.0:
         return
     health = maxi(0, health - 1)
     hit_flash = 0.18
@@ -82,6 +88,10 @@ func receive_hit() -> void:
     queue_redraw()
 
 func _draw() -> void:
+    if not activated:
+        draw_circle(Vector2(0, -30), 34.0, Color(0.28, 0.40, 0.36, 0.55))
+        draw_circle(Vector2(0, -78), 8.0, Color(0.45, 0.62, 0.52, 0.35))
+        return
     if not alive:
         draw_circle(Vector2(0, -28), 35.0, Color(0.45, 0.82, 0.68, 0.18))
         draw_circle(Vector2(0, -28), 17.0, Color(0.55, 0.94, 0.78, 0.22))
