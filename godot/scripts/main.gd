@@ -35,6 +35,7 @@ var motes_collected := {0: false, 1: false}
 var memory_shards := [Rect2(535, 385, 28, 38), Rect2(1115, 365, 28, 38), Rect2(1855, 350, 28, 38)]
 var memory_shards_found := [false, false, false]
 var memory_counter: Label
+var thorn_zones := [Rect2(590, 610, 90, 42), Rect2(1190, 610, 90, 42), Rect2(1710, 610, 90, 42)]
 
 func _ready() -> void:
     _load_checkpoint()
@@ -463,6 +464,18 @@ func _process(delta: float) -> void:
                     player.velocity.y = -175.0
                 contact_cooldown = 0.9
                 break
+    if contact_cooldown <= 0.0:
+        for thorn_zone in thorn_zones:
+            if thorn_zone.has_point(player.global_position):
+                var previous_health := player.health
+                player.take_damage()
+                if player.health < previous_health:
+                    var hazard_center := thorn_zone.get_center().x
+                    player.velocity.x = signf(player.global_position.x - hazard_center) * 300.0
+                    player.velocity.y = -220.0
+                    message_label.text = "ESPINHOS DA FLORESTA — CUIDADO"
+                    contact_cooldown = 0.9
+                break
     for shard_index in range(memory_shards.size()):
         if memory_shards_found[shard_index]:
             continue
@@ -501,6 +514,15 @@ func _draw() -> void:
         var twinkle := 0.25 + 0.25 * sin(Time.get_ticks_msec() / 470.0 + float(i))
         draw_circle(Vector2(x, y), 1.5 if i % 4 else 2.2, Color(0.65, 0.88, 0.76, twinkle))
     draw_rect(Rect2(0, FLOOR_Y, WORLD_WIDTH, 70), Color("202b2b"))
+    for thorn_zone in thorn_zones:
+        var thorn_base := thorn_zone.position.x
+        for spike_index in range(6):
+            var spike_x := thorn_base + float(spike_index) * 15.0
+            draw_colored_polygon(PackedVector2Array([
+                Vector2(spike_x, FLOOR_Y + 2), Vector2(spike_x + 7.0, FLOOR_Y - 24),
+                Vector2(spike_x + 14.0, FLOOR_Y + 2)
+            ]), Color("718879"))
+        draw_line(Vector2(thorn_base - 4, FLOOR_Y + 3), Vector2(thorn_base + thorn_zone.size.x + 4, FLOOR_Y + 3), Color("b1c6a5"), 2.0)
     for i in range(58):
         var x := float(i) * 46.0
         draw_line(Vector2(x, FLOOR_Y), Vector2(x + 12, FLOOR_Y - 18 - float(i % 4) * 5), Color("526451"), 3.0)
