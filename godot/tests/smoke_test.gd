@@ -14,6 +14,11 @@ func _run_checks() -> void:
     assert(player.health == player.MAX_HEALTH, "Player must start with full health")
     player.request_dodge()
     assert(player.dodge_time > 0.0, "Dodge input must start a dodge")
+    player.request_attack()
+    assert(player.combo_step == 1, "First melee input must start combo step one")
+    player.attack_cooldown = 0.0
+    player.request_attack()
+    assert(player.combo_step == 2, "A timed follow-up must advance the melee combo")
 
     var boss := BOSS_SCENE.instantiate() as ForestWarden
     root.add_child(boss)
