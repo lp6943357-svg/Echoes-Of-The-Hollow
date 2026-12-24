@@ -13,7 +13,9 @@ func _run_checks() -> void:
     await process_frame
     assert(player.is_in_group("player"), "Player must register in the player group")
     assert(player.health == player.MAX_HEALTH, "Player must start with full health")
-    assert(player.get_node_or_null("Camera2D") is Camera2D, "Player must have a follow camera")
+    var follow_camera := player.get_node_or_null("Camera2D") as Camera2D
+    assert(follow_camera != null, "Player must have a follow camera")
+    assert(follow_camera.offset.y == -80.0, "Camera must frame the player above the lower third of the screen")
     player.request_dodge()
     assert(player.dodge_time > 0.0, "Dodge input must start a dodge")
     player.request_attack()
