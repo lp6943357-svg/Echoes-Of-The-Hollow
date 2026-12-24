@@ -1,0 +1,97 @@
+extends CharacterBody2D
+class_name HollowPlayer
+
+signal health_changed(current: int, maximum: int)
+signal attack_requested
+signal defeated
+
+const SPEED := 280.0
+const JUMP_VELOCITY := -560.0
+const GRAVITY := 1500.0
+const DODGE_SPEED := 650.0
+const DODGE_DURATION := 0.18
+const MAX_HEALTH := 3
+
+var health := MAX_HEALTH
+var facing := 1
+var dodge_time := 0.0
+var attack_cooldown := 0.0
+var invulnerability := 0.0
+var touch_left := false
+var touch_right := false
+var touch_jump := false
+
+func _ready() -> void:
+    add_to_group("player")
+    health_changed.emit(health, MAX_HEALTH)
+
+func _physics_process(delta: float) -> void:
+    attack_cooldown = maxf(0.0, attack_cooldown - delta)
+    invulnerability = maxf(0.0, invulnerability - delta)
+    dodge_time = maxf(0.0, dodge_time - delta)
+
+    var axis := Input.get_axis("move_left", "move_right")
+    if touch_left:
+        axis -= 1.0
+    if touch_right:
+        axis += 1.0
+    axis = clampf(axis, -1.0, 1.0)
+
+    if axis != 0.0:
+        facing = signi(axis)
+
+    if not is_on_floor():
+        velocity.y += GRAVITY * delta
+
+    if (Input.is_action_just_pressed("jump") or touch_jump) and is_on_floor():
+        velocity.y = JUMP_VELOCITY
+        touch_jump = false
+
+    if Input.is_action_just_pressed("dodge") and dodge_time <= 0.0:
+        dodge_time = DODGE_DURATION
+        invulnerability = 0.3
+        velocity.x = facing * DODGE_SPEED
+
+    if dodge_time > 0.0:
+        velocity.x = facing * DODGE_SPEED
+    else:
+        velocity.x = move_toward(velocity.x, axis * SPEED, 1800.0 * delta)
+
+    if Input.is_action_just_pressed("attack") and attack_cooldown <= 0.0:
+        attack_cooldown = 0.42
+        attack_requested.emit()
+
+    move_and_slide()
+    queue_redraw()
+
+func set_touch(action: String, pressed: bool) -> void:
+    match action:
+        "left": touch_left = pressed
+        "right": touch_right = pressed
+        "jump":
+            if pressed:
+                touch_jump = true
+
+func take_damage(amount: int = 1) -> void:
+    if invulnerability > 0.0 or health <= 0:
+        return
+    health = maxi(0, health - amount)
+    invulnerability = 0.85
+    health_changed.emit(health, MAX_HEALTH)
+    if health == 0:
+        defeated.emit()
+
+func _draw() -> void:
+    var blink := invulnerability > 0.0 and int(Time.get_ticks_msec() / 90) % 2 == 0
+    if blink:
+        return
+    # Silhueta provisória: manto, corpo e olhos luminosos.
+    draw_colored_polygon(PackedVector2Array([
+        Vector2(-23, -13), Vector2(-18, -48), Vector2(-8, -58),
+        Vector2(12, -55), Vector2(22, -34), Vector2(27, 0),
+        Vector2(8, -8), Vector2(-12, 2)
+    ]), Color("202d35"))
+    draw_circle(Vector2(0, -39), 17.0, Color("52636a"))
+    draw_circle(Vector2(-6, -42), 3.8, Color("b8f4d2"))
+    draw_circle(Vector2(7, -42), 3.8, Color("b8f4d2"))
+    draw_line(Vector2(facing * 12, -20), Vector2(facing * 34, -12), Color("b8c8bd"), 5.0)
