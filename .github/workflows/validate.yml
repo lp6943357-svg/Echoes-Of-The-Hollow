@@ -1,4 +1,4 @@
-name: Validate prototype
+name: Validate game prototypes
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 jobs:
-  syntax:
+  web-prototype:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -16,10 +16,33 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check game JavaScript syntax
+      - name: Check Phaser prototype syntax
         run: node --check game.js
-      - name: Verify required project files
+      - name: Verify web prototype files
         run: |
           test -s index.html
           test -s style.css
           test -s game.js
+
+  godot-project:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Godot 4.5.1
+        run: |
+          wget -q https://github.com/godotengine/godot/releases/download/4.5.1-stable/Godot_v4.5.1-stable_linux.x86_64.zip
+          unzip -q Godot_v4.5.1-stable_linux.x86_64.zip
+          sudo mv Godot_v4.5.1-stable_linux.x86_64 /usr/local/bin/godot
+          sudo chmod +x /usr/local/bin/godot
+      - name: Import and validate Godot project
+        run: godot --headless --editor --path godot --quit
+      - name: Verify Android project structure
+        run: |
+          test -s godot/project.godot
+          test -s godot/scenes/main.tscn
+          test -s godot/scenes/player.tscn
+          test -s godot/scenes/enemy.tscn
+          test -s godot/scripts/main.gd
+          test -s godot/scripts/player.gd
+          test -s godot/scripts/enemy.gd
