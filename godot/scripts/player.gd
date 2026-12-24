@@ -136,6 +136,15 @@ func restore_at_checkpoint(spawn_position: Vector2) -> void:
     health_changed.emit(health, MAX_HEALTH)
     queue_redraw()
 
+func heal(amount: int = 1) -> void:
+    if health <= 0:
+        return
+    var previous_health := health
+    health = mini(MAX_HEALTH, health + amount)
+    if health != previous_health:
+        health_changed.emit(health, MAX_HEALTH)
+        queue_redraw()
+
 func take_damage(amount: int = 1) -> void:
     if invulnerability > 0.0 or health <= 0:
         return
