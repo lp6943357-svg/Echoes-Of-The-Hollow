@@ -22,8 +22,25 @@ var touch_right := false
 var touch_jump := false
 
 func _ready() -> void:
+    _configure_inputs()
     add_to_group("player")
     health_changed.emit(health, MAX_HEALTH)
+
+func _configure_inputs() -> void:
+    var bindings := {
+        "move_left": [KEY_A, KEY_LEFT],
+        "move_right": [KEY_D, KEY_RIGHT],
+        "jump": [KEY_SPACE, KEY_W, KEY_UP],
+        "attack": [KEY_J],
+        "dodge": [KEY_SHIFT]
+    }
+    for action in bindings:
+        if not InputMap.has_action(action):
+            InputMap.add_action(action)
+        for key in bindings[action]:
+            var event := InputEventKey.new()
+            event.keycode = key
+            InputMap.action_add_event(action, event)
 
 func _physics_process(delta: float) -> void:
     attack_cooldown = maxf(0.0, attack_cooldown - delta)
