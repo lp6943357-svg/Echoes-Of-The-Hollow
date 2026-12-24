@@ -25,6 +25,8 @@ var restart_button: Button
 var pause_button: Button
 var pause_panel: PanelContainer
 var fragment_area := Rect2(2440, 520, 54, 70)
+var healing_motes := [Rect2(850, 555, 30, 42), Rect2(1900, 555, 30, 42)]
+var motes_collected := {0: false, 1: false}
 
 func _ready() -> void:
     _load_checkpoint()
@@ -310,6 +312,14 @@ func _process(delta: float) -> void:
                 player.take_damage()
                 contact_cooldown = 0.9
                 break
+    for mote_index in range(healing_motes.size()):
+        if motes_collected[mote_index]:
+            continue
+        if healing_motes[mote_index].has_point(player.global_position):
+            motes_collected[mote_index] = true
+            var old_health := player.health
+            player.heal(1)
+            message_label.text = "ECO RESTAURADO — VIDA RECUPERADA" if player.health > old_health else "ECO RESTAURADO — VIDA COMPLETA"
     if fragment_taken:
         return
     if _all_enemies_defeated() and fragment_area.has_point(player.global_position):
@@ -340,6 +350,13 @@ func _draw() -> void:
     draw_circle(Vector2(CHECKPOINT_X, 548), 6.0, Color("a7f3cf") if checkpoint_activated else Color("526b65"))
     for landmark_x in [850.0, 1680.0, 2350.0]:
         draw_circle(Vector2(landmark_x, 610), 5.0, Color(0.55, 0.82, 0.72, 0.25))
+    for mote_index in range(healing_motes.size()):
+        if motes_collected[mote_index]:
+            continue
+        var mote_center: Vector2 = healing_motes[mote_index].position + healing_motes[mote_index].size / 2.0
+        var pulse := 0.78 + 0.22 * sin(Time.get_ticks_msec() / 260.0 + float(mote_index))
+        draw_circle(mote_center, 19.0 * pulse, Color(0.55, 0.95, 0.82, 0.12))
+        draw_circle(mote_center, 8.0 * pulse, Color("b7ffdf"))
     if not fragment_taken and _all_enemies_defeated():
         draw_circle(fragment_area.position + fragment_area.size / 2.0, 24.0, Color(0.56, 0.94, 0.78, 0.16))
         draw_circle(fragment_area.position + fragment_area.size / 2.0, 12.0, Color("a7f3cf"))
