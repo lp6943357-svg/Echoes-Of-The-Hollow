@@ -1,7 +1,7 @@
 name: Validate game prototypes
 
 concurrency:
-  group: validate-v2-${{ github.ref }}
+  group: validate-v3-${{ github.ref }}
   cancel-in-progress: true
 
 on:
@@ -12,7 +12,7 @@ on:
 
 jobs:
   web-prototype:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Checkout
@@ -30,7 +30,7 @@ jobs:
           test -s game.js
 
   godot-project:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - name: Checkout
