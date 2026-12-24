@@ -16,6 +16,7 @@ var health := MAX_HEALTH
 var facing := 1
 var dodge_time := 0.0
 var attack_cooldown := 0.0
+var attack_visual_time := 0.0
 var invulnerability := 0.0
 var touch_left := false
 var touch_right := false
@@ -44,6 +45,7 @@ func _configure_inputs() -> void:
 
 func _physics_process(delta: float) -> void:
     attack_cooldown = maxf(0.0, attack_cooldown - delta)
+    attack_visual_time = maxf(0.0, attack_visual_time - delta)
     invulnerability = maxf(0.0, invulnerability - delta)
     dodge_time = maxf(0.0, dodge_time - delta)
 
@@ -82,7 +84,9 @@ func request_attack() -> void:
     if attack_cooldown > 0.0 or health <= 0:
         return
     attack_cooldown = 0.42
+    attack_visual_time = 0.17
     attack_requested.emit()
+    queue_redraw()
 
 func request_dodge() -> void:
     if dodge_time > 0.0 or health <= 0:
@@ -122,3 +126,8 @@ func _draw() -> void:
     draw_circle(Vector2(-6, -42), 3.8, Color("b8f4d2"))
     draw_circle(Vector2(7, -42), 3.8, Color("b8f4d2"))
     draw_line(Vector2(facing * 12, -20), Vector2(facing * 34, -12), Color("b8c8bd"), 5.0)
+    if attack_visual_time > 0.0:
+        var fade := clampf(attack_visual_time / 0.17, 0.0, 1.0)
+        var slash_color := Color(0.72, 1.0, 0.86, fade)
+        draw_arc(Vector2(facing * 28, -31), 38.0, deg_to_rad(-68.0 if facing > 0 else 112.0), deg_to_rad(68.0 if facing > 0 else 248.0), 18, slash_color, 5.0, true)
+        draw_line(Vector2(facing * 18, -22), Vector2(facing * 65, -53), Color(0.82, 1.0, 0.9, fade * 0.8), 3.0)
